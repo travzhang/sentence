@@ -1,0 +1,152 @@
+# sentence
+
+多语言分词 HTTP 服务。每种语言用各自合适的引擎，对外提供统一的接口。
+
+| 语言 | 代码 | 引擎 |
+| --- | --- | --- |
+| 日语 | `ja` | [Sudachi](https://github.com/WorksApplications/sudachi.rs)（core 词典） |
+| 英语 | `en` | [spaCy](https://github.com/explosion/spaCy)（`en_core_web_sm`） |
+| 中文 | `zh` | [jieba-rs](https://github.com/messense/jieba-rs)（通过 rjieba） |
+| 韩语 | `ko` | [Kiwi](https://github.com/bab2min/kiwipiepy) |
+
+## 快速开始
+
+需要 [uv](https://docs.astral.sh/uv/)：
+
+```bash
+PORT=3000 uv run sentence
+```
+
+或者用 Docker：
+
+```bash
+docker compose up --build
+```
+
+服务地址是 `http://localhost:3000`，交互式接口文档在 `/docs`。开发时给 Docker 命令加上 `--watch`，源码变更会同步进容器并重启。
+
+### 配置
+
+| 环境变量 | 说明 |
+| --- | --- |
+| `PORT` | 端口。直接运行时默认 8000，Docker 对外默认 3000 |
+| `LANGS` | 启用的语言，默认 `ja,en,zh,ko`。未启用的语言不加载模型 |
+
+使用 Docker 时，可以把 `.env.example` 复制为 `.env` 再修改。韩语模型占用的内存最多，不需要时建议关掉。
+
+## 接口
+
+### `GET /healthz`
+
+返回 200 表示服务可用。所有引擎加载完成后才开始接收请求。
+
+### `POST /v1/tokenize`
+
+```bash
+curl http://localhost:3000/v1/tokenize \
+  -H 'content-type: application/json' \
+  -d '{"lang":"ja","texts":["東京都に行きます。"]}'
+```
+
+响应（只列出第一个 token）：
+
+```json
+{
+  "engine": "sudachi",
+  "engineVersion": "0.7.0",
+  "results": [
+    {
+      "tokens": [
+        {
+          "text": "東京都",
+          "start": 0,
+          "end": 3,
+          "lemma": "東京都",
+          "pos": "PROPN",
+          "rawPos": ["名詞", "固有名詞", "地名", "一般", "*", "*"],
+          "extra": { "reading": "トウキョウト", "normalizedForm": "東京都", "oov": false }
+        }
+      ]
+    }
+  ]
+}
+```
+
+约定：
+
+- `results` 与请求里的 `texts` 一一对应。
+- `start` / `end` 是 UTF-16 偏移量，左闭右开，与 JS 的 `String.slice` 一致。
+- `pos` 使用 [Universal Dependencies](https://universaldependencies.org/u/pos/) 词性，`rawPos` 保留引擎的原始标签。
+- 空白不作为 token 返回，纯空白文本的 `tokens` 是空数组。
+- 单条文本不能超过 100000 个字符。
+
+请求无效、语言不支持或未启用时返回 400，格式为 `{ "error": "..." }`。
+
+### 各语言的差异
+
+**日语**
+
+- `options.mode` 指定切分粒度：`A` 最短，`B` 居中，`C` 最长（默认）。
+- `extra` 包含读音 `reading`、正规化表记 `normalizedForm` 和是否未登录词 `oov`。
+- 单条文本的 UTF-8 编码不能超过 49149 字节。
+- 词性不看上下文，例如「食べている」的「いる」标为 `VERB`。
+
+**英语**
+
+- 缩写和连字符词会拆开，例如 `doesn't` → `does` + `n't`。
+
+**中文**
+
+- 词性主要来自词典，不看上下文，准确度有限。
+- 成语、习用语、英文单词和部分未登录词的 `pos` 是 `X`。
+- `lemma` 与原词相同。
+
+**韩语**
+
+- 助词单独成词，动词、形容词与词尾合并：`학교에 갑니다` → `학교` + `에` + `갑니다`。
+- `lemma` 是词典形，例如 `갑니다` → `가다`。
+- `extra.morphemes` 是合并前的语素，`rawPos` 是这些语素的标签。
+
+## Node.js 工具箱
+
+[`clients/node`](clients/node) 调用本服务，生成按词性高亮的 HTML。需要 Node.js >= 20.11，没有其他依赖。使用前先启动服务。
+
+批量生成：把句子写进 `clients/node/sentences/<语言>.txt`，然后运行下面的命令，结果在 `clients/node/dist/<语言>.html`。
+
+```bash
+cd clients/node
+npm run build          # 全部语言
+npm run build -- ja    # 只生成日语
+```
+
+命令行处理任意内容：
+
+```bash
+node clients/node/bin/sentence-html.js ja "東京都に行きます。" -o out.html
+node clients/node/bin/sentence-html.js en < article.txt > out.html
+```
+
+加 `--fragment` 只输出可嵌入其他页面的片段。服务地址用 `--url` 或环境变量 `SENTENCE_URL` 指定，默认 `http://localhost:3000`。
+
+在代码里使用：
+
+```js
+import { generateHtml } from './clients/node/src/index.js'
+
+const html = await generateHtml({ lang: 'ja', text: '東京都に行きます。' })
+```
+
+## 测试
+
+```bash
+uv run pytest
+npm test --prefix clients/node
+```
+
+## 新增语言
+
+1. 在 `src/sentence/engines/` 新建模块，提供 `Engine` 类。
+2. 在 `schemas.py` 的 `Lang` 加语言代码，在 `engines/__init__.py` 的 `_MODULES` 注册。
+3. 在 `tests/test_api.py` 的 `SAMPLES` 加样例，通用的接口约定会自动测试。
+
+词典和模型要固定版本。Python 的字符串下标是码点，返回前用 `utf16_offsets` 换算。
