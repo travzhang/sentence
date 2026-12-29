@@ -6,6 +6,7 @@ from typing import get_args
 import spacy
 from spacy.tokens import Doc
 
+from sentence.pos import to_pos
 from sentence.schemas import Token, TokenizeOptions, UPos
 from sentence.text import utf16_offsets
 
@@ -43,7 +44,7 @@ def _to_tokens(doc: Doc) -> list[Token]:
             start=offsets[token.idx],
             end=offsets[token.idx + len(token.text)],
             lemma=token.lemma_,
-            pos=to_upos(token.pos_),
+            pos=to_pos(to_upos(token.pos_)),
             raw_pos=[token.tag_],
         )
         for token in doc

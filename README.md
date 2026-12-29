@@ -62,7 +62,7 @@ curl http://localhost:3000/v1/tokenize \
           "start": 0,
           "end": 3,
           "lemma": "東京都",
-          "pos": "PROPN",
+          "pos": "noun",
           "rawPos": ["名詞", "固有名詞", "地名", "一般", "*", "*"],
           "extra": { "reading": "トウキョウト", "normalizedForm": "東京都", "oov": false }
         }
@@ -76,7 +76,8 @@ curl http://localhost:3000/v1/tokenize \
 
 - `results` 与请求里的 `texts` 一一对应。
 - `start` / `end` 是 UTF-16 偏移量，左闭右开，与 JS 的 `String.slice` 一致。
-- `pos` 使用 [Universal Dependencies](https://universaldependencies.org/u/pos/) 词性，`rawPos` 保留引擎的原始标签。
+- `pos` 是归并后的七类词性：`noun`、`verb`、`adjective`、`adverb`、`particle`、`auxiliary`、`other`。`rawPos` 保留引擎的原始标签。
+- 归并规则：名词、专有名词、代词、数词 → `noun`；介词/助词、并列连词、从属连词、限定词 → `particle`；标点、符号、感叹词和其他 → `other`。
 - 空白不作为 token 返回，纯空白文本的 `tokens` 是空数组。
 - 单条文本不能超过 100000 个字符。
 
@@ -89,7 +90,8 @@ curl http://localhost:3000/v1/tokenize \
 - `options.mode` 指定切分粒度：`A` 最短，`B` 居中，`C` 最长（默认）。
 - `extra` 包含读音 `reading`、正规化表记 `normalizedForm` 和是否未登录词 `oov`。
 - 单条文本的 UTF-8 编码不能超过 49149 字节。
-- 词性不看上下文，例如「食べている」的「いる」标为 `VERB`。
+- 词性不看上下文，例如「食べている」的「いる」标为 `verb`。
+- 纯数字（半角或全角阿拉伯数字，例如 `3`、`１９８７`）的 `pos` 是 `other`；`rawPos` 仍保留 Sudachi 的数词标签。`ひと`、`三` 这类汉字数词归入 `noun`。
 
 **英语**
 
@@ -98,7 +100,7 @@ curl http://localhost:3000/v1/tokenize \
 **中文**
 
 - 词性主要来自词典，不看上下文，准确度有限。
-- 成语、习用语、英文单词和部分未登录词的 `pos` 是 `X`。
+- 成语、习用语、英文单词和部分未登录词的 `pos` 是 `other`。
 - `lemma` 与原词相同。
 
 **韩语**

@@ -5,6 +5,7 @@ from importlib.metadata import version
 
 from sudachipy import Dictionary, Tokenizer
 
+from sentence.pos import to_pos
 from sentence.schemas import Token, TokenizeOptions, UPos
 from sentence.text import InvalidTextError, utf16_offsets
 
@@ -43,7 +44,10 @@ _UPOS: dict[tuple[str, ...], UPos] = {
 }
 
 
-def to_upos(raw_pos: Sequence[str]) -> UPos:
+def to_upos(raw_pos: Sequence[str], surface: str = "") -> UPos:
+    # 纯数字读者一眼能认，不必再标成数词；ひと、三 这类汉字数词仍标 NUM
+    if surface.isdecimal():
+        return "X"
     for length in range(len(raw_pos), 0, -1):
         if upos := _UPOS.get(tuple(raw_pos[:length])):
             return upos
@@ -83,7 +87,7 @@ def _tokenize_text(tokenizer: Tokenizer, text: str) -> list[Token]:
                 start=offsets[morpheme.begin()],
                 end=offsets[morpheme.end()],
                 lemma=morpheme.dictionary_form(),
-                pos=to_upos(raw_pos),
+                pos=to_pos(to_upos(raw_pos, morpheme.surface())),
                 raw_pos=list(raw_pos),
                 extra={
                     "reading": morpheme.reading_form(),

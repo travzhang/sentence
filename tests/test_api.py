@@ -6,7 +6,7 @@ from typing import get_args
 import pytest
 
 from sentence.engines import parse_langs
-from sentence.schemas import Lang, UPos
+from sentence.schemas import Lang, Pos
 from sentence.text import MAX_TEXT_LENGTH
 
 LANGS = get_args(Lang)
@@ -45,7 +45,7 @@ def test_response_follows_contract(client, lang):
             position = token["end"]
             assert utf16_slice(text, token["start"], token["end"]) == token["text"]
             assert token["lemma"]
-            assert token["pos"] in get_args(UPos)
+            assert token["pos"] in get_args(Pos)
             assert token["rawPos"] and all(token["rawPos"])
             covered += token["text"]
         # 除了空白，原文的每个字符都要出现在某个 token 里

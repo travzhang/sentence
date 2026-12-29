@@ -7,11 +7,14 @@ from pydantic.alias_generators import to_camel
 
 Lang = Literal["ja", "en", "zh", "ko"]
 
-# Universal Dependencies 通用词性
+# Universal Dependencies 通用词性，引擎内部使用
 UPos = Literal[
     "ADJ", "ADP", "ADV", "AUX", "CCONJ", "DET", "INTJ", "NOUN", "NUM",
     "PART", "PRON", "PROPN", "PUNCT", "SCONJ", "SYM", "VERB", "X",
 ]  # fmt: skip
+
+# 对外词性，由 UD 词性归并而来
+Pos = Literal["noun", "verb", "adjective", "adverb", "particle", "auxiliary", "other"]
 
 
 class CamelModel(BaseModel):
@@ -40,7 +43,9 @@ class Token(CamelModel):
     start: int = Field(description="UTF-16 偏移量，包含")
     end: int = Field(description="UTF-16 偏移量，不包含")
     lemma: str
-    pos: UPos
+    pos: Pos = Field(
+        description="noun / verb / adjective / adverb / particle / auxiliary / other"
+    )
     raw_pos: list[str] = Field(description="引擎的原始词性标签")
     extra: dict[str, Any] | None = Field(default=None, description="语言特有的字段")
 

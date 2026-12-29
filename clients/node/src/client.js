@@ -6,7 +6,7 @@
  * @property {number} start UTF-16 偏移量，与 String.slice 一致
  * @property {number} end
  * @property {string} lemma
- * @property {string} pos Universal Dependencies 词性
+ * @property {'noun' | 'verb' | 'adjective' | 'adverb' | 'particle' | 'auxiliary' | 'other'} pos
  * @property {string[]} rawPos
  * @property {Record<string, any>} [extra]
  */

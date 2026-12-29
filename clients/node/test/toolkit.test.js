@@ -27,33 +27,55 @@ test('按词性加样式，保留空白、标点和 emoji', () => {
   const html = renderFragment({
     lang: 'en',
     text: ' So 😀\nhappy.',
-    tokens: [token('So', 1, 'ADV'), token('😀', 4, 'SYM'), token('happy', 7, 'ADJ'), token('.', 12, 'PUNCT')],
+    tokens: [
+      token('So', 1, 'adverb'),
+      token('😀', 4, 'other'),
+      token('happy', 7, 'adjective'),
+      token('.', 12, 'other'),
+    ],
   })
   assert.ok(
     html.includes(
-      '<div class="sentence-text" lang="en"> <span data-style="leaf" title="副词">So</span> ' +
-        '😀\n<span data-style="wavy" title="形容词">happy</span>.</div>',
+      '<div class="sentence-text" lang="en"><div class="sentence-line"> <span data-style="leaf" title="副词">So</span> ' +
+        '😀</div><div class="sentence-line"><span data-style="wavy" title="形容词">happy</span>.</div></div>',
     ),
     html,
   )
+})
+
+test('换行当作一句，每句单独成行', () => {
+  const html = renderFragment({
+    lang: 'ja',
+    text: '猫です。\n犬です。',
+    tokens: [
+      token('猫', 0, 'noun'),
+      token('です', 1, 'auxiliary'),
+      token('。', 3, 'other'),
+      token('犬', 5, 'noun'),
+      token('です', 6, 'auxiliary'),
+      token('。', 8, 'other'),
+    ],
+  })
+  assert.ok(html.includes('<div class="sentence-line"><span data-style="pill" title="名词">猫</span>'))
+  assert.equal([...html.matchAll(/<div class="sentence-line">/g)].length, 2)
 })
 
 test('悬停提示包含原形和读音', () => {
   const html = renderFragment({
     lang: 'ja',
     text: '行き',
-    tokens: [token('行き', 0, 'VERB', { lemma: '行く', extra: { reading: 'イキ' } })],
+    tokens: [token('行き', 0, 'verb', { lemma: '行く', extra: { reading: 'イキ' } })],
   })
   assert.ok(html.includes('title="动词 · 原形: 行く · 读音: イキ"'))
 })
 
-test('图例只列出用到的词性，同一样式合并', () => {
+test('图例只列出用到的词性', () => {
   const html = renderFragment({
     lang: 'zh',
     text: '我猫',
-    tokens: [token('我', 0, 'PRON'), token('猫', 1, 'NOUN')],
+    tokens: [token('我', 0, 'noun'), token('猫', 1, 'noun')],
   })
-  assert.match(html, /<ul class="sentence-legend"[^>]*><li><span data-style="pill">名词、代词<\/span><\/li><\/ul>/)
+  assert.match(html, /<ul class="sentence-legend"[^>]*><li><span data-style="pill">名词<\/span><\/li><\/ul>/)
 })
 
 test('转义原文里的 HTML', () => {
@@ -61,7 +83,7 @@ test('转义原文里的 HTML', () => {
   const page = renderPage({
     lang: 'en',
     text,
-    tokens: [token(text, 0, 'NOUN', { lemma: '"><img>' })],
+    tokens: [token(text, 0, 'noun', { lemma: '"><img>' })],
   })
   assert.ok(!page.includes('<script>'))
   assert.ok(!page.includes('<img>'))
@@ -70,7 +92,7 @@ test('转义原文里的 HTML', () => {
 
 test('generateHtml 发送请求并返回完整页面或片段', async (t) => {
   const { baseUrl, requests } = await fakeService(t, 200, {
-    results: [{ tokens: [token('猫', 0, 'NOUN')] }],
+    results: [{ tokens: [token('猫', 0, 'noun')] }],
   })
   const input = { lang: 'ja', text: '猫', baseUrl: `${baseUrl}/`, options: { mode: 'A' } }
   assert.match(await generateHtml(input), /^<!doctype html>/)

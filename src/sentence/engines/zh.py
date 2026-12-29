@@ -5,6 +5,7 @@ from unicodedata import category
 
 import rjieba
 
+from sentence.pos import to_pos
 from sentence.schemas import Token, TokenizeOptions, UPos
 from sentence.text import utf16_offsets
 
@@ -94,7 +95,7 @@ def _tokenize_text(text: str) -> list[Token]:
                 start=offsets[start],
                 end=offsets[end],
                 lemma=word,  # 中文没有词形变化
-                pos=to_upos(tag, word),
+                pos=to_pos(to_upos(tag, word)),
                 raw_pos=[tag],
             )
         )

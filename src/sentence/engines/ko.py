@@ -12,6 +12,7 @@ from importlib.metadata import version
 from kiwipiepy import Kiwi
 from kiwipiepy import Token as Morpheme
 
+from sentence.pos import to_pos
 from sentence.schemas import Token, TokenizeOptions, UPos
 from sentence.text import utf16_offsets
 
@@ -106,7 +107,7 @@ class Engine:
                     start=offsets[start],
                     end=offsets[end],
                     lemma=lemma,
-                    pos=pos,
+                    pos=to_pos(pos),
                     raw_pos=[m.tag for m in group],
                     extra={"morphemes": [{"form": m.form, "tag": m.tag} for m in group]},
                 )
