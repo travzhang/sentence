@@ -115,12 +115,12 @@ curl http://localhost:3000/v1/tokenize \
 
 [`clients/node`](clients/node) 调用本服务，生成按词性高亮的 HTML。需要 Node.js >= 20.11，没有其他依赖。使用前先启动服务。日语里含汉字的词会在上方标出平假名读音。
 
-批量生成：把句子写进 `clients/node/sentences/<语言>.txt`，然后运行下面的命令，结果在 `clients/node/dist/<语言>.html`。
+批量生成：把句子写进 `clients/node/sentences/<语言>/*.txt`，然后运行下面的命令。`sentences/ja/tetsudo.txt` 会生成 `clients/node/dist/ja/tetsudo.html`。
 
 ```bash
 cd clients/node
 npm run build          # 全部语言
-npm run build -- ja    # 只生成日语
+npm run build -- ja    # 只生成日语目录里的全部文件
 ```
 
 命令行处理任意内容：
