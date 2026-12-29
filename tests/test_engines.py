@@ -89,6 +89,9 @@ def test_ja_pure_digits_are_not_tagged(tokenize):
         ("じゃなかった", [("じゃなかった", "だ", "auxiliary")]),
         ("一つで", [("一つ", "一つ", "other"), ("で", "だ", "auxiliary")]),
         ("3人", [("3人", "3人", "other")]),
+        ("ほとんど国営です", [("ほとんど", "ほとんど", "adverb"), ("国営", "国営", "noun"), ("です", "です", "auxiliary")]),
+        ("ほとんどの人", [("ほとんど", "ほとんど", "noun"), ("の", "の", "particle"), ("人", "人", "noun")]),
+        ("いちばん高い", [("いちばん", "いちばん", "adverb"), ("高い", "高い", "adjective")]),
     ],
 )
 def test_ja_conjugations_are_merged(tokenize, text, expected):

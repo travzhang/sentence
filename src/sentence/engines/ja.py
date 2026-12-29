@@ -126,7 +126,23 @@ def _tokenize_text(tokenizer: Tokenizer, text: str) -> list[Token]:
                 raw_pos=tuple(raw_pos),
             )
         )
-    return [_to_token(group, text, offsets) for group in _group(morphemes)]
+    tokens = [_to_token(group, text, offsets) for group in _group(morphemes)]
+    _retag_adverbial_nouns(tokens)
+    return tokens
+
+
+def _retag_adverbial_nouns(tokens: list[Token]) -> None:
+    """副詞可能名词：后面没有の/が/は/を，也不接です时，按副词用。"""
+    noun_followers = {"の", "が", "は", "を", "も", "で"}
+    for index, token in enumerate(tokens):
+        if token.raw_pos[:3] != ["名詞", "普通名詞", "副詞可能"]:
+            continue
+        nxt = tokens[index + 1] if index + 1 < len(tokens) else None
+        if nxt is None or nxt.text in noun_followers:
+            continue
+        if nxt.pos == "auxiliary" and nxt.lemma in {"です", "だ"}:
+            continue
+        token.pos = "adverb"
 
 
 def _group(morphemes: list[_Morpheme]) -> list[list[_Morpheme]]:
