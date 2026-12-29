@@ -24,8 +24,10 @@ const STYLES = {
 // 选择器都限定在 .sentence 内，嵌入其他页面时不影响原有样式。
 // 底色用半透明色，浅色和深色背景下都能看清文字
 const STYLE = `<style>
-.sentence-text { display: flex; flex-direction: column; gap: .85em; font-size: 1.5rem; line-height: 2.2; overflow-wrap: anywhere }
+.sentence-text { display: flex; flex-direction: column; gap: .85em; font-size: 1.5rem; line-height: 3.15; overflow-wrap: anywhere }
 .sentence-line { white-space: pre-wrap }
+.sentence ruby { ruby-align: center; ruby-position: over }
+.sentence rt { font-size: .55em; font-weight: 400; letter-spacing: 0; opacity: .85; transform: translateY(-.6em) }
 .sentence-legend { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin: 1.5rem 0 0; padding: 0; list-style: none; font-size: .875rem }
 .sentence [data-style] { position: relative; margin: 0 .1em; word-break: keep-all; -webkit-box-decoration-break: clone; box-decoration-break: clone }
 .sentence [data-style="pill"] { padding: .1em .25em; border-radius: .25em; background: rgb(250 176 72 / .5) }
@@ -44,9 +46,60 @@ function escapeHtml(value) {
   return value.replace(/[&<>"']/g, (char) => ESCAPES[char])
 }
 
+const KANJI = /\p{Script=Han}|[々〆]/u
+const KANA = /[\u3041-\u3096\u30a1-\u30f6ー]/
+
+/** @param {string} value */
+function toHiragana(value) {
+  return value.replace(/[\u30a1-\u30f6]/g, (char) =>
+    String.fromCharCode(char.charCodeAt(0) - 0x60),
+  )
+}
+
+/** 只给汉字标注假名，送假名留在汉字后面。 */
+function renderSurface(token) {
+  const surface = token.text
+  const reading = token.extra?.reading
+  if (!reading || !KANJI.test(surface)) return escapeHtml(surface)
+
+  const hiraReading = toHiragana(reading)
+  const hiraSurface = toHiragana(surface)
+  let start = 0
+  let surfaceEnd = surface.length
+  let readingEnd = hiraReading.length
+
+  while (
+    start < surfaceEnd &&
+    start < readingEnd &&
+    KANA.test(surface[start]) &&
+    hiraSurface[start] === hiraReading[start]
+  ) {
+    start += 1
+  }
+  while (
+    surfaceEnd > start &&
+    readingEnd > start &&
+    KANA.test(surface[surfaceEnd - 1]) &&
+    hiraSurface[surfaceEnd - 1] === hiraReading[readingEnd - 1]
+  ) {
+    surfaceEnd -= 1
+    readingEnd -= 1
+  }
+
+  const kanji = surface.slice(start, surfaceEnd)
+  const ruby = hiraReading.slice(start, readingEnd)
+  if (!kanji || !ruby || !KANJI.test(kanji)) return escapeHtml(surface)
+
+  return (
+    escapeHtml(surface.slice(0, start)) +
+    `<ruby>${escapeHtml(kanji)}<rt>${escapeHtml(ruby)}</rt></ruby>` +
+    escapeHtml(surface.slice(surfaceEnd))
+  )
+}
+
 /** @param {Token} token */
 function renderToken(token) {
-  const text = escapeHtml(token.text)
+  const text = renderSurface(token)
   if (!Object.hasOwn(LABELS, token.pos)) return text
 
   const details = [LABELS[token.pos]]

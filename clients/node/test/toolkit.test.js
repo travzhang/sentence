@@ -69,6 +69,22 @@ test('悬停提示包含原形和读音', () => {
   assert.ok(html.includes('title="动词 · 原形: 行く · 读音: イキ"'))
 })
 
+test('汉字上方标注平假名，送假名不重复标注', () => {
+  const html = renderFragment({
+    lang: 'ja',
+    text: '日本で食べる',
+    tokens: [
+      token('日本', 0, 'noun', { extra: { reading: 'ニッポン' } }),
+      token('で', 2, 'particle', { extra: { reading: 'デ' } }),
+      token('食べる', 3, 'verb', { extra: { reading: 'タベル' } }),
+    ],
+  })
+  assert.ok(html.includes('<ruby>日本<rt>にっぽん</rt></ruby>'))
+  assert.ok(html.includes('<span data-style="dot" title="助词 · 读音: デ">で</span>'))
+  assert.ok(html.includes('<ruby>食<rt>た</rt></ruby>べる'))
+  assert.ok(!html.includes('<ruby>で'))
+})
+
 test('图例只列出用到的词性', () => {
   const html = renderFragment({
     lang: 'zh',

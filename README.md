@@ -112,7 +112,7 @@ curl http://localhost:3000/v1/tokenize \
 
 ## Node.js 工具箱
 
-[`clients/node`](clients/node) 调用本服务，生成按词性高亮的 HTML。需要 Node.js >= 20.11，没有其他依赖。使用前先启动服务。
+[`clients/node`](clients/node) 调用本服务，生成按词性高亮的 HTML。需要 Node.js >= 20.11，没有其他依赖。使用前先启动服务。日语里含汉字的词会在上方标出平假名读音。
 
 批量生成：把句子写进 `clients/node/sentences/<语言>.txt`，然后运行下面的命令，结果在 `clients/node/dist/<语言>.html`。
 
