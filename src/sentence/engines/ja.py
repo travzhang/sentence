@@ -2,6 +2,7 @@
 
 Sudachi 按形态素切开，活用会拆成词干、助动词和て形。
 这里把同一段活用收成一个 token：行きます、食べています、高かった、静かです。
+形状詞可能名词后面接だ、です一类助动词时，也按形状词收成一块：普通です、一般的な。
 サ変连同前面的名词一起合并：民営化されました。
 合并前的形态素放在 extra.morphemes。
 """
@@ -185,8 +186,18 @@ def _starts_chain(current: _Morpheme, nxt: _Morpheme | None) -> bool:
     return (
         current.pos0 in {"動詞", "形容詞", "形状詞"}
         or _starts_sahen(current, nxt)
+        or _starts_keiyodoshi(current, nxt)
         or (current.pos0 == "助動詞" and current.lemma in _COPULA)
     )
+
+
+def _is_keiyodoshi_noun(morpheme: _Morpheme) -> bool:
+    return morpheme.raw_pos[:3] == ("名詞", "普通名詞", "形状詞可能")
+
+
+def _starts_keiyodoshi(current: _Morpheme, nxt: _Morpheme | None) -> bool:
+    # 普通です、一般的な：形状詞可能名词后面接助动词时，按形状词活用
+    return _is_keiyodoshi_noun(current) and nxt is not None and nxt.pos0 == "助動詞"
 
 
 def _is_suru(morpheme: _Morpheme) -> bool:
@@ -253,6 +264,8 @@ def _to_token(group: list[_Morpheme], text: str, offsets: list[int]) -> Token:
         if _is_numeral(group[0])
         else "ADJ"
         if head.pos0 == "接尾辞" and head.pos1 == "形容詞的"
+        else "ADJ"
+        if _starts_keiyodoshi(group[0], group[1] if len(group) > 1 else None)
         else to_upos(head.raw_pos, surface if len(group) == 1 else "")
     )
     return Token(
@@ -273,6 +286,8 @@ def _head(group: list[_Morpheme]) -> _Morpheme:
         return group[0]
     if _starts_sahen(group[0], group[1] if len(group) > 1 else None):
         return group[1]
+    if _starts_keiyodoshi(group[0], group[1] if len(group) > 1 else None):
+        return group[0]
     if any(item.pos0 == "接尾辞" and item.pos1 == "形容詞的" for item in group):
         return next(
             item for item in group if item.pos0 == "接尾辞" and item.pos1 == "形容詞的"
@@ -290,6 +305,8 @@ def _lemma(group: list[_Morpheme]) -> str:
         return group[0].lemma
     if _starts_sahen(group[0], group[1] if len(group) > 1 else None):
         return group[0].lemma + group[1].lemma
+    if _starts_keiyodoshi(group[0], group[1] if len(group) > 1 else None):
+        return group[0].lemma
     suffix = next(
         (
             item
