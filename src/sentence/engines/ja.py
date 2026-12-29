@@ -1,6 +1,13 @@
-"""日语：Sudachi。"""
+"""日语：Sudachi。
+
+Sudachi 按形态素切开，活用会拆成词干、助动词和て形。
+这里把同一段活用收成一个 token：行きます、食べています、高かった、静かです。
+サ変连同前面的名词一起合并：民営化されました。
+合并前的形态素放在 extra.morphemes。
+"""
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from importlib.metadata import version
 
 from sudachipy import Dictionary, Tokenizer
@@ -13,7 +20,6 @@ from sentence.text import InvalidTextError, utf16_offsets
 MAX_TEXT_BYTES = 49149
 
 # Sudachi 词性前缀 → UD 词性，最长前缀优先。
-# 只看单个词的词性，不看上下文：「食べている」的「いる」会标为 VERB，而 UD 语料里是 AUX。
 _UPOS: dict[tuple[str, ...], UPos] = {
     ("名詞",): "NOUN",
     ("名詞", "固有名詞"): "PROPN",
@@ -42,6 +48,32 @@ _UPOS: dict[tuple[str, ...], UPos] = {
     ("補助記号", "一般"): "SYM",
     ("補助記号", "ＡＡ"): "SYM",
 }
+
+# て形、ば形、たり形里跟在词干后面的助词
+_CONJ_PARTICLES = frozenset({"て", "で", "ては", "ば", "ながら", "たり", "だり"})
+_TE_FORMS = frozenset({"て", "で", "ては"})
+_SURU = frozenset({"する", "できる"})
+_COPULA = frozenset({"です", "だ"})
+
+
+@dataclass(frozen=True)
+class _Morpheme:
+    surface: str
+    begin: int
+    end: int
+    lemma: str
+    reading: str
+    normalized: str
+    oov: bool
+    raw_pos: tuple[str, ...]
+
+    @property
+    def pos0(self) -> str:
+        return self.raw_pos[0]
+
+    @property
+    def pos1(self) -> str:
+        return self.raw_pos[1] if len(self.raw_pos) > 1 else ""
 
 
 def to_upos(raw_pos: Sequence[str], surface: str = "") -> UPos:
@@ -75,25 +107,175 @@ class Engine:
 
 def _tokenize_text(tokenizer: Tokenizer, text: str) -> list[Token]:
     offsets = utf16_offsets(text)
-    tokens = []
-    for morpheme in tokenizer.tokenize(text):
-        raw_pos = morpheme.part_of_speech()
+    morphemes = []
+    for item in tokenizer.tokenize(text):
+        raw_pos = item.part_of_speech()
         # 合字（㍿）展开后可能被切成多个词，后面几个在原文里没有对应的字，长度为 0
-        if raw_pos[0] == "空白" or morpheme.begin() == morpheme.end():
+        if raw_pos[0] == "空白" or item.begin() == item.end():
             continue
-        tokens.append(
-            Token(
-                text=morpheme.surface(),
-                start=offsets[morpheme.begin()],
-                end=offsets[morpheme.end()],
-                lemma=morpheme.dictionary_form(),
-                pos=to_pos(to_upos(raw_pos, morpheme.surface())),
-                raw_pos=list(raw_pos),
-                extra={
-                    "reading": morpheme.reading_form(),
-                    "normalizedForm": morpheme.normalized_form(),
-                    "oov": morpheme.is_oov(),
-                },
+        morphemes.append(
+            _Morpheme(
+                surface=item.surface(),
+                begin=item.begin(),
+                end=item.end(),
+                lemma=item.dictionary_form(),
+                reading=item.reading_form(),
+                normalized=item.normalized_form(),
+                oov=item.is_oov(),
+                raw_pos=tuple(raw_pos),
             )
         )
-    return tokens
+    return [_to_token(group, text, offsets) for group in _group(morphemes)]
+
+
+def _group(morphemes: list[_Morpheme]) -> list[list[_Morpheme]]:
+    groups: list[list[_Morpheme]] = []
+    index = 0
+    while index < len(morphemes):
+        current = morphemes[index]
+        nxt = morphemes[index + 1] if index + 1 < len(morphemes) else None
+        group = [current]
+        index += 1
+        if _starts_sahen(current, nxt):
+            group.append(nxt)
+            index += 1
+        if _starts_chain(group[0], group[1] if len(group) > 1 else nxt):
+            while index < len(morphemes):
+                following = morphemes[index + 1] if index + 1 < len(morphemes) else None
+                if not _attaches(group, morphemes[index], following):
+                    break
+                group.append(morphemes[index])
+                index += 1
+        groups.append(group)
+    return groups
+
+
+def _starts_sahen(current: _Morpheme, nxt: _Morpheme | None) -> bool:
+    # 民営化在词典里不是サ変可能，所以只看后面是不是する / できる
+    return current.pos0 == "名詞" and nxt is not None and _is_suru(nxt)
+
+
+def _starts_chain(current: _Morpheme, nxt: _Morpheme | None) -> bool:
+    return (
+        current.pos0 in {"動詞", "形容詞", "形状詞"}
+        or _starts_sahen(current, nxt)
+        or (current.pos0 == "助動詞" and current.lemma in _COPULA)
+    )
+
+
+def _is_suru(morpheme: _Morpheme) -> bool:
+    return morpheme.pos0 == "動詞" and morpheme.lemma in _SURU
+
+
+def _attaches(
+    group: list[_Morpheme], current: _Morpheme, following: _Morpheme | None
+) -> bool:
+    last = group[-1]
+    if current.pos0 == "助動詞":
+        return True
+    if current.pos0 == "形容詞" and current.pos1 == "非自立可能":
+        return True
+    if current.pos0 == "助詞" and (
+        current.surface in _CONJ_PARTICLES or current.lemma in _CONJ_PARTICLES
+    ):
+        return True
+    if current.pos0 == "接尾辞" and current.pos1 == "形容詞的":
+        return True
+    if current.pos0 == "動詞" and (
+        last.surface in _TE_FORMS
+        or last.lemma in _TE_FORMS
+        or last.surface == "ば"
+        or last.lemma == "ば"
+        or (last.pos0 == "動詞" and current.pos1 == "非自立可能")
+    ):
+        return True
+    # 食べてもいい
+    if (
+        current.surface == "も"
+        and (last.surface in _TE_FORMS or last.lemma in _TE_FORMS)
+        and following is not None
+        and following.pos0 in {"形容詞", "動詞"}
+    ):
+        return True
+    # 静かではない
+    if (
+        current.surface == "は"
+        and last.pos0 == "助動詞"
+        and last.lemma == "だ"
+        and following is not None
+        and following.pos0 == "形容詞"
+    ):
+        return True
+    return False
+
+
+def _to_token(group: list[_Morpheme], text: str, offsets: list[int]) -> Token:
+    head = _head(group)
+    extra: dict = {
+        "reading": "".join(item.reading for item in group),
+        "normalizedForm": "".join(item.normalized for item in group),
+        "oov": any(item.oov for item in group),
+    }
+    if len(group) > 1:
+        extra["morphemes"] = [
+            {"form": item.surface, "lemma": item.lemma, "pos": item.pos0}
+            for item in group
+        ]
+    surface = text[group[0].begin : group[-1].end]
+    upos = (
+        "ADJ"
+        if head.pos0 == "接尾辞" and head.pos1 == "形容詞的"
+        else to_upos(head.raw_pos, surface if len(group) == 1 else "")
+    )
+    return Token(
+        text=surface,
+        start=offsets[group[0].begin],
+        end=offsets[group[-1].end],
+        lemma=_lemma(group),
+        pos=to_pos(upos),
+        raw_pos=list(head.raw_pos),
+        extra=extra,
+    )
+
+
+def _head(group: list[_Morpheme]) -> _Morpheme:
+    if group[0].pos0 == "助動詞" and group[0].lemma in _COPULA:
+        return group[0]
+    if _starts_sahen(group[0], group[1] if len(group) > 1 else None):
+        return group[1]
+    if any(item.pos0 == "接尾辞" and item.pos1 == "形容詞的" for item in group):
+        return next(
+            item for item in group if item.pos0 == "接尾辞" and item.pos1 == "形容詞的"
+        )
+    for item in group:
+        if item.pos0 in {"動詞", "形容詞", "形状詞"}:
+            return item
+    return group[0]
+
+
+def _lemma(group: list[_Morpheme]) -> str:
+    if group[0].pos0 == "助動詞" and group[0].lemma in _COPULA:
+        return group[0].lemma
+    if _starts_sahen(group[0], group[1] if len(group) > 1 else None):
+        return group[0].lemma + group[1].lemma
+    suffix = next(
+        (
+            item
+            for item in reversed(group)
+            if item.pos0 == "接尾辞" and item.pos1 == "形容詞的"
+        ),
+        None,
+    )
+    if suffix is not None:
+        return group[0].surface + suffix.lemma
+    verbs = [item for item in group if item.pos0 == "動詞"]
+    linked = any(
+        item.surface in _CONJ_PARTICLES or item.lemma in _CONJ_PARTICLES
+        for item in group
+    )
+    if len(verbs) >= 2 and not linked:
+        return verbs[0].surface + verbs[-1].lemma
+    for item in group:
+        if item.pos0 in {"動詞", "形容詞", "形状詞"}:
+            return item.lemma
+    return group[0].lemma

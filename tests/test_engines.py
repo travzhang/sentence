@@ -26,9 +26,12 @@ def test_ja_token_shape(tokenize):
     }
     assert summary(tokens)[1:] == [
         ("に", "に", "particle"),
-        ("行き", "行く", "verb"),
-        ("ます", "ます", "auxiliary"),
+        ("行きます", "行く", "verb"),
         ("。", "。", "other"),
+    ]
+    assert tokens[2]["extra"]["morphemes"] == [
+        {"form": "行き", "lemma": "行く", "pos": "動詞"},
+        {"form": "ます", "lemma": "ます", "pos": "助動詞"},
     ]
 
 
@@ -51,6 +54,43 @@ def test_ja_pure_digits_are_not_tagged(tokenize):
     assert by_text["１９８７"]["pos"] == "other"
     assert by_text["3.14"]["pos"] == "noun"
     assert by_text["ひと"]["pos"] == "noun"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("食べています", [("食べています", "食べる", "verb")]),
+        ("結んでいます", [("結んでいます", "結ぶ", "verb")]),
+        ("行きませんでした", [("行きませんでした", "行く", "verb")]),
+        ("食べさせられた", [("食べさせられた", "食べる", "verb")]),
+        ("行かなければならない", [("行かなければならない", "行く", "verb")]),
+        ("行ってください", [("行ってください", "行く", "verb")]),
+        ("ありますか", [("あります", "ある", "verb"), ("か", "か", "particle")]),
+        (
+            "食べたことがある",
+            [
+                ("食べた", "食べる", "verb"),
+                ("こと", "こと", "noun"),
+                ("が", "が", "particle"),
+                ("ある", "ある", "verb"),
+            ],
+        ),
+        ("民営化されました", [("民営化されました", "民営化する", "verb")]),
+        ("経営する", [("経営する", "経営する", "verb")]),
+        ("実用化された", [("実用化された", "実用化する", "verb")]),
+        ("高かった", [("高かった", "高い", "adjective")]),
+        ("高いです", [("高いです", "高い", "adjective")]),
+        ("高くない", [("高くない", "高い", "adjective")]),
+        ("静かです", [("静かです", "静か", "adjective")]),
+        ("有名な", [("有名な", "有名", "adjective")]),
+        ("読みやすかった", [("読みやすかった", "読みやすい", "adjective")]),
+        ("鉄道でした", [("鉄道", "鉄道", "noun"), ("でした", "です", "auxiliary")]),
+        ("じゃなかった", [("じゃなかった", "だ", "auxiliary")]),
+    ],
+)
+def test_ja_conjugations_are_merged(tokenize, text, expected):
+    [tokens] = tokenize("ja", text)
+    assert summary(tokens) == expected
 
 
 # 英语
