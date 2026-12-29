@@ -24,10 +24,10 @@ const STYLES = {
 // 选择器都限定在 .sentence 内，嵌入其他页面时不影响原有样式。
 // 底色用半透明色，浅色和深色背景下都能看清文字
 const STYLE = `<style>
-.sentence-text { display: flex; flex-direction: column; gap: .85em; font-size: 1.5rem; line-height: 3.15; overflow-wrap: anywhere }
+.sentence-text { display: flex; flex-direction: column; gap: .85em; font-size: 1.5rem; line-height: 2.7; overflow-wrap: anywhere }
 .sentence-line { white-space: pre-wrap }
 .sentence ruby { ruby-align: center; ruby-position: over }
-.sentence rt { font-size: .55em; font-weight: 400; letter-spacing: 0; opacity: .85; transform: translateY(-.6em) }
+.sentence rt { font-size: .55em; font-weight: 400; letter-spacing: 0; opacity: .85; position: relative; top: -.42em }
 .sentence-legend { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin: 1.5rem 0 0; padding: 0; list-style: none; font-size: .875rem }
 .sentence [data-style] { position: relative; margin: 0 .1em; word-break: keep-all; -webkit-box-decoration-break: clone; box-decoration-break: clone }
 .sentence [data-style="pill"] { padding: .1em .25em; border-radius: .25em; background: rgb(250 176 72 / .5) }
