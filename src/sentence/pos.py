@@ -7,7 +7,7 @@ _POS: dict[UPos, Pos] = {
     "NOUN": "noun",
     "PROPN": "noun",
     "PRON": "noun",
-    "NUM": "noun",
+    "NUM": "other",
     "VERB": "verb",
     "ADJ": "adjective",
     "ADV": "adverb",

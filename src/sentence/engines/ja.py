@@ -41,6 +41,7 @@ _UPOS: dict[tuple[str, ...], UPos] = {
     ("助詞", "終助詞"): "PART",
     ("接頭辞",): "NOUN",
     ("接尾辞",): "NOUN",
+    ("接尾辞", "名詞的", "助数詞"): "NUM",
     ("接尾辞", "動詞的"): "PART",
     ("接尾辞", "形容詞的"): "PART",
     ("記号",): "SYM",
@@ -136,7 +137,10 @@ def _group(morphemes: list[_Morpheme]) -> list[list[_Morpheme]]:
         nxt = morphemes[index + 1] if index + 1 < len(morphemes) else None
         group = [current]
         index += 1
-        if _starts_sahen(current, nxt):
+        if _starts_counter(current, nxt):
+            group.append(nxt)
+            index += 1
+        elif _starts_sahen(current, nxt):
             group.append(nxt)
             index += 1
         if _starts_chain(group[0], group[1] if len(group) > 1 else nxt):
@@ -148,6 +152,15 @@ def _group(morphemes: list[_Morpheme]) -> list[list[_Morpheme]]:
                 index += 1
         groups.append(group)
     return groups
+
+
+def _starts_counter(current: _Morpheme, nxt: _Morpheme | None) -> bool:
+    # 一つ、3人：数词和后面的助数词收成一个词
+    return _is_numeral(current) and nxt is not None and nxt.pos0 == "接尾辞"
+
+
+def _is_numeral(morpheme: _Morpheme) -> bool:
+    return morpheme.raw_pos[:2] == ("名詞", "数詞") or morpheme.surface.isdecimal()
 
 
 def _starts_sahen(current: _Morpheme, nxt: _Morpheme | None) -> bool:
@@ -223,7 +236,9 @@ def _to_token(group: list[_Morpheme], text: str, offsets: list[int]) -> Token:
         ]
     surface = text[group[0].begin : group[-1].end]
     upos = (
-        "ADJ"
+        "NUM"
+        if _is_numeral(group[0])
+        else "ADJ"
         if head.pos0 == "接尾辞" and head.pos1 == "形容詞的"
         else to_upos(head.raw_pos, surface if len(group) == 1 else "")
     )
@@ -239,6 +254,8 @@ def _to_token(group: list[_Morpheme], text: str, offsets: list[int]) -> Token:
 
 
 def _head(group: list[_Morpheme]) -> _Morpheme:
+    if _is_numeral(group[0]):
+        return group[0]
     if group[0].pos0 == "助動詞" and group[0].lemma in _COPULA:
         return group[0]
     if _starts_sahen(group[0], group[1] if len(group) > 1 else None):
@@ -254,6 +271,8 @@ def _head(group: list[_Morpheme]) -> _Morpheme:
 
 
 def _lemma(group: list[_Morpheme]) -> str:
+    if _is_numeral(group[0]):
+        return "".join(item.surface for item in group)
     if group[0].pos0 == "助動詞" and group[0].lemma in _COPULA:
         return group[0].lemma
     if _starts_sahen(group[0], group[1] if len(group) > 1 else None):

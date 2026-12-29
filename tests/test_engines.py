@@ -52,8 +52,9 @@ def test_ja_pure_digits_are_not_tagged(tokenize):
     assert by_text["3"]["pos"] == "other"
     assert by_text["3"]["rawPos"][:2] == ["名詞", "数詞"]
     assert by_text["１９８７"]["pos"] == "other"
-    assert by_text["3.14"]["pos"] == "noun"
-    assert by_text["ひと"]["pos"] == "noun"
+    assert by_text["3.14"]["pos"] == "other"
+    assert by_text["ひとつ"]["pos"] == "other"
+    assert by_text["ひとつ"]["lemma"] == "ひとつ"
 
 
 @pytest.mark.parametrize(
@@ -86,6 +87,8 @@ def test_ja_pure_digits_are_not_tagged(tokenize):
         ("読みやすかった", [("読みやすかった", "読みやすい", "adjective")]),
         ("鉄道でした", [("鉄道", "鉄道", "noun"), ("でした", "です", "auxiliary")]),
         ("じゃなかった", [("じゃなかった", "だ", "auxiliary")]),
+        ("一つで", [("一つ", "一つ", "other"), ("で", "だ", "auxiliary")]),
+        ("3人", [("3人", "3人", "other")]),
     ],
 )
 def test_ja_conjugations_are_merged(tokenize, text, expected):
@@ -201,6 +204,7 @@ def test_ko_keeps_morphemes(tokenize):
 
 
 def test_ud_pos_merges_into_seven_kinds():
-    assert to_pos("PROPN") == to_pos("PRON") == to_pos("NUM") == "noun"
+    assert to_pos("PROPN") == to_pos("PRON") == "noun"
+    assert to_pos("NUM") == "other"
     assert to_pos("DET") == to_pos("ADP") == to_pos("CCONJ") == "particle"
     assert to_pos("INTJ") == to_pos("PUNCT") == "other"
