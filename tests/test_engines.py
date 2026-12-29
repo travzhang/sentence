@@ -92,6 +92,7 @@ def test_ja_pure_digits_are_not_tagged(tokenize):
         ("ほとんど国営です", [("ほとんど", "ほとんど", "adverb"), ("国営", "国営", "noun"), ("です", "です", "auxiliary")]),
         ("ほとんどの人", [("ほとんど", "ほとんど", "noun"), ("の", "の", "particle"), ("人", "人", "noun")]),
         ("いちばん高い", [("いちばん", "いちばん", "adverb"), ("高い", "高い", "adjective")]),
+        ("あいさつをする時、", [("あいさつ", "あいさつ", "noun"), ("を", "を", "particle"), ("する", "する", "verb"), ("時", "時", "noun"), ("、", "、", "other")]),
     ],
 )
 def test_ja_conjugations_are_merged(tokenize, text, expected):
