@@ -1,6 +1,7 @@
 """中文：jieba-rs（通过 rjieba 调用）。
 
 分词后按词查拼音。多音字依赖词库，例如 银行 → yín háng，行走 → xíng zǒu。
+高频错词先补进分词词典，再按词或词性改正读音。
 """
 
 from importlib.metadata import version
@@ -53,6 +54,13 @@ _UPOS: dict[str, UPos] = {
     # 成语 i、习用语 l、英文 eng 和未登录词没有对应的 UD 词性，返回 X
 }
 
+# 默认词典容易切错、导致读音跟着错的高频词
+_USERWORDS = (
+    ("还钱", "v"),
+    ("一行人", "n"),
+    ("银行行长", "n"),
+)
+
 
 def to_upos(tag: str, word: str) -> UPos:
     if tag == "x":
@@ -79,6 +87,8 @@ class Engine:
 
     def __init__(self) -> None:
         rjieba.cut("")  # 词典在首次调用时加载，提前到启动阶段
+        for word, tag in _USERWORDS:
+            rjieba.add_word(word, 100000, tag)
         load_pinyin()
 
     def tokenize(self, texts: list[str], options: TokenizeOptions) -> list[list[Token]]:
@@ -95,7 +105,7 @@ def _tokenize_text(text: str) -> list[Token]:
         if word.isspace():
             continue
         extra = None
-        reading = chinese_pinyin(word)
+        reading = chinese_pinyin(word, tag)
         if reading:
             extra = {"reading": reading}
         tokens.append(

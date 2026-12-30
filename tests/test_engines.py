@@ -145,6 +145,36 @@ def test_en_unknown_pos_falls_back_to_x():
     assert en.to_upos("") == "X"
 
 
+def test_en_heteronyms_follow_pos_and_tense(tokenize):
+    present, past, asked, noun, verb, adj, live = tokenize(
+        "en",
+        "I read books.",
+        "I read it yesterday.",
+        "Did you read it?",
+        "a record",
+        "to record",
+        "live music",
+        "to live",
+    )
+    assert next(token["extra"]["ipa"]["us"] for token in present if token["text"] == "read") == "ˈɹid"
+    assert next(token["extra"]["ipa"]["us"] for token in past if token["text"] == "read") == "ˈɹɛd"
+    assert next(token["extra"]["ipa"]["us"] for token in asked if token["text"] == "read") == "ˈɹɛd"
+    assert next(token["extra"]["ipa"]["us"] for token in noun if token["text"] == "record") == "ˈɹɛkɝd"
+    assert next(token["extra"]["ipa"]["us"] for token in verb if token["text"] == "record") == "ɹəˈkɔɹd"
+    assert next(token["extra"]["ipa"]["us"] for token in adj if token["text"] == "live") == "ˈɫaɪv"
+    assert next(token["extra"]["ipa"]["us"] for token in live if token["text"] == "live") == "ˈɫɪv"
+    [mixed] = tokenize("en", "I read books.\nI read it yesterday.")
+    reads = [token["extra"]["ipa"]["us"] for token in mixed if token["text"] == "read"]
+    assert reads == ["ˈɹid", "ˈɹɛd"]
+    perfect, habitual = tokenize(
+        "en",
+        "Has anybody here read the book?",
+        "people that read books",
+    )
+    assert next(token["extra"]["ipa"]["us"] for token in perfect if token["text"] == "read") == "ˈɹɛd"
+    assert next(token["extra"]["ipa"]["us"] for token in habitual if token["text"] == "read") == "ˈɹid"
+
+
 def test_en_ipa_prefers_dictionary_and_distinguishes_accents(tokenize):
     [tokens] = tokenize("en", "Hello water.")
     hello = next(token for token in tokens if token["text"] == "Hello")
@@ -182,6 +212,23 @@ def test_zh_polyphones_follow_the_word(tokenize):
     bank, walk = tokenize("zh", "银行", "行走")
     assert bank[0]["extra"]["reading"] == "yín háng"
     assert walk[0]["extra"]["reading"] == "xíng zǒu"
+
+
+def test_zh_frequent_heteronyms_are_corrected(tokenize):
+    repay, group, manner, place, particle, complement = tokenize(
+        "zh", "还钱", "一行人", "跑得快", "目的地", "慢慢地", "他跑得很快"
+    )
+    assert [(token["text"], token["extra"]["reading"]) for token in repay] == [
+        ("还钱", "huán qián")
+    ]
+    assert group[0]["text"] == "一行人"
+    assert group[0]["extra"]["reading"] == "yī xíng rén"
+    assert manner[0]["extra"]["reading"] == "pǎo de kuài"
+    assert place[0]["extra"]["reading"] == "mù dì dì"
+    assert particle[-1]["text"] == "地"
+    assert particle[-1]["extra"]["reading"] == "de"
+    de = next(token for token in complement if token["text"] == "得")
+    assert de["extra"]["reading"] == "de"
 
 
 # 韩语

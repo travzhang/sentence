@@ -25,7 +25,7 @@ def require_espeak() -> None:
             raise RuntimeError(f"espeak-ng 无法使用英语声音 {voice}")
 
 
-def load_ipa_dicts() -> tuple[dict[str, str], dict[str, str]]:
+def load_ipa_dicts() -> tuple[dict[str, list[str]], dict[str, list[str]]]:
     return _load_ipa("en_US.txt"), _load_ipa("en_UK.txt")
 
 
@@ -33,29 +33,83 @@ def load_pinyin() -> None:
     large_pinyin.load()
 
 
+# 同形异音：按 spaCy 细标签选读音。值是 (目标美式音标, espeak 提示拼写)
+_EN_HETERONYMS: dict[str, dict[str, tuple[str, str]]] = {
+    "read": {"past": ("ˈɹɛd", "red"), "present": ("ˈɹid", "reed")},
+    "reading": {"past": ("ˈɹɛdɪŋ", "redding"), "present": ("ˈɹidɪŋ", "reading")},
+    "record": {"noun": ("ˈɹɛkɝd", "record"), "verb": ("ɹəˈkɔɹd", "rekord")},
+    "records": {"noun": ("ˈɹɛkɝdz", "records"), "verb": ("ɹəˈkɔɹdz", "rekords")},
+    "live": {"adj": ("ˈɫaɪv", "live"), "verb": ("ˈɫɪv", "liv")},
+    "lived": {"adj": ("ˈɫaɪvd", "lived"), "verb": ("ˈɫɪvd", "livd")},
+    "lives": {"adj": ("ˈɫaɪvz", "lives"), "verb": ("ˈɫɪvz", "livs")},
+    "lead": {"noun": ("ˈɫɛd", "led"), "verb": ("ˈɫid", "lead")},
+    "close": {"adj": ("ˈkɫoʊs", "close"), "verb": ("ˈkɫoʊz", "cloze")},
+    "wind": {"noun": ("ˈwɪnd", "wind"), "verb": ("ˈwaɪnd", "wined")},
+    "winds": {"noun": ("ˈwɪndz", "winds"), "verb": ("ˈwaɪndz", "wineds")},
+    "tear": {"noun": ("ˈtɪɹ", "tier"), "verb": ("ˈtɛɹ", "tare")},
+    "tears": {"noun": ("ˈtɪɹz", "tiers"), "verb": ("ˈtɛɹz", "tares")},
+    "present": {"noun": ("ˈpɹɛzənt", "present"), "verb": ("pɹiˈzɛnt", "prezent")},
+    "presents": {"noun": ("ˈpɹɛzənts", "presents"), "verb": ("pɹiˈzɛnts", "prezents")},
+    "object": {"noun": ("ˈɑbdʒɛkt", "object"), "verb": ("əbˈdʒɛkt", "objekt")},
+    "objects": {"noun": ("ˈɑbdʒɛkts", "objects"), "verb": ("əbˈdʒɛkts", "objekts")},
+    "content": {"noun": ("ˈkɑntɛnt", "content"), "adj": ("kənˈtɛnt", "contentt")},
+    "bow": {"noun": ("ˈboʊ", "bow"), "verb": ("ˈbaʊ", "bau")},
+    "minute": {"noun": ("ˈmɪnət", "minute"), "adj": ("maɪˈnut", "mynewt")},
+}
+
+_ZH_READINGS = {
+    "还钱": "huán qián",
+    "一行人": "yī xíng rén",
+    "跑得快": "pǎo de kuài",
+    "走得慢": "zǒu de màn",
+}
+_ZH_KEEP_DE = frozenset({"得到", "获得", "取得", "觉得", "记得", "懂得", "认得", "显得"})
+
+
 def english_ipa(
     text: str,
     lemma: str,
-    us_dict: dict[str, str],
-    rp_dict: dict[str, str],
+    tag: str,
+    us_dict: dict[str, list[str]],
+    rp_dict: dict[str, list[str]],
+    sentence: str = "",
+    auxiliaries: tuple[str, ...] = (),
+    dep: str = "",
 ) -> dict[str, str] | None:
     if not any(char.isalpha() for char in text):
         return None
-    spoken = _spoken_form(text, lemma)
+    chosen = _heteronym(text, tag, sentence, auxiliaries, dep)
+    spoken = chosen[1] if chosen else _spoken_form(text, lemma)
+    us = (chosen[0] if chosen else None) or _lookup(us_dict, text, lemma)
+    # 同形异音词不用词典的第一个读音；RP 词典经常没有这些词，改用提示拼写
+    rp = None if chosen else _lookup(rp_dict, text, lemma)
     ipa = {
-        "us": _lookup(us_dict, text, lemma) or _espeak_ipa(spoken, _VOICES["us"]),
+        "us": us or _espeak_ipa(spoken, _VOICES["us"]),
         "gb": _espeak_ipa(spoken, _VOICES["gb"]),
-        "rp": _lookup(rp_dict, text, lemma) or _espeak_ipa(spoken, _VOICES["rp"]),
+        "rp": rp or _espeak_ipa(spoken, _VOICES["rp"]),
     }
     return {key: value for key, value in ipa.items() if value} or None
 
 
-def chinese_pinyin(word: str) -> str | None:
+def chinese_pinyin(word: str, tag: str = "") -> str | None:
     if not any("\u4e00" <= char <= "\u9fff" for char in word):
         return None
+    if word in _ZH_READINGS:
+        return _ZH_READINGS[word]
+    if word == "地" and tag == "uv":
+        return "de"
+    if word == "得" and tag in {"ud", "ude1"}:
+        return "de"
     syllables = pinyin(word, style=Style.TONE, heteronym=False, errors="default")
-    reading = " ".join(item[0] for item in syllables if item)
-    return reading or None
+    reading = [item[0] for item in syllables if item]
+    if (
+        "得" in word
+        and word not in _ZH_KEEP_DE
+        and len(reading) == len(word)
+        and 0 < word.index("得") < len(word) - 1
+    ):
+        reading[word.index("得")] = "de"
+    return " ".join(reading) or None
 
 
 def korean_pronunciation(text: str) -> str:
@@ -67,26 +121,86 @@ def korean_romanization(text: str) -> str:
     return _romanize(_korean_text(text, apply_tensing=False))
 
 
-def _load_ipa(name: str) -> dict[str, str]:
-    table: dict[str, str] = {}
+def _load_ipa(name: str) -> dict[str, list[str]]:
+    table: dict[str, list[str]] = {}
     data = files("sentence").joinpath("data/ipa", name).read_text(encoding="utf-8")
     for line in data.splitlines():
         if "\t" not in line:
             continue
         word, raw = line.split("\t", 1)
-        ipa = _first_ipa(raw)
-        if ipa:
-            table[word.lower()] = ipa
+        variants = [_clean_ipa(part) for part in raw.split(",")]
+        variants = [item for item in variants if item]
+        if variants:
+            table[word.lower()] = variants
     return table
 
 
-def _first_ipa(raw: str) -> str:
-    first = raw.split(",")[0].strip().strip("/")
-    return first.strip()
+def _clean_ipa(raw: str) -> str:
+    return raw.strip().strip("/").strip()
 
 
-def _lookup(table: dict[str, str], text: str, lemma: str) -> str | None:
-    return table.get(text.lower()) or table.get(lemma.lower())
+def _lookup(table: dict[str, list[str]], text: str, lemma: str) -> str | None:
+    variants = table.get(text.lower()) or table.get(lemma.lower())
+    return variants[0] if variants else None
+
+
+def _heteronym(
+    text: str,
+    tag: str,
+    sentence: str,
+    auxiliaries: tuple[str, ...],
+    dep: str,
+) -> tuple[str, str] | None:
+    # 只看词面。lemma 会把 reads 收成 read，音标对不上
+    key = text.lower()
+    senses = _EN_HETERONYMS.get(key)
+    if not senses:
+        return None
+    sense = _heteronym_sense(key, tag, sentence, auxiliaries, dep)
+    return senses.get(sense)
+
+
+_PAST_CUES = (
+    "yesterday",
+    " ago",
+    "last night",
+    "last week",
+    "last year",
+    "last month",
+    "last time",
+    " already",
+    "earlier",
+    "previously",
+)
+
+
+def _heteronym_sense(
+    word: str,
+    tag: str,
+    sentence: str = "",
+    auxiliaries: tuple[str, ...] = (),
+    dep: str = "",
+) -> str:
+    if word in {"read", "reading"}:
+        past_aux = any(item in {"have", "did", "didn't"} for item in auxiliaries)
+        past_cue = any(cue in sentence.lower() for cue in _PAST_CUES)
+        if tag == "VBN" or past_aux or past_cue:
+            return "past"
+        # people that read books 常被标成 VBD，但关系从句里没有过去标记时仍是现在时
+        if tag == "VBD" and dep == "relcl":
+            return "present"
+        if tag == "VBD":
+            return "past"
+        return "present"
+    if word in {"live", "lived", "lives", "close", "content", "minute"}:
+        if tag.startswith("JJ") or tag.startswith("RB"):
+            return "adj"
+        if tag.startswith("VB"):
+            return "verb"
+        return "noun" if "noun" in _EN_HETERONYMS[word] else "adj"
+    if tag.startswith("VB"):
+        return "verb"
+    return "noun"
 
 
 def _spoken_form(text: str, lemma: str) -> str:

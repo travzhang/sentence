@@ -1,7 +1,7 @@
 """英语：spaCy。
 
 IPA 优先查内置词典：美式用 en_US，播音腔 RP 用 en_UK。
-英式自然发音 GB 用 espeak-ng。词典没有的词也用 espeak-ng 补上。
+同形异音词按 spaCy 的词性和时态选读音。英式自然发音 GB 用 espeak-ng。
 """
 
 from threading import Lock
@@ -43,14 +43,29 @@ class Engine:
             return [_to_tokens(doc, self._us, self._rp) for doc in self._nlp.pipe(texts)]
 
 
-def _to_tokens(doc: Doc, us_dict: dict[str, str], rp_dict: dict[str, str]) -> list[Token]:
+def _to_tokens(
+    doc: Doc, us_dict: dict[str, list[str]], rp_dict: dict[str, list[str]]
+) -> list[Token]:
     offsets = utf16_offsets(doc.text)
     tokens = []
     for token in doc:
         if token.is_space:
             continue
         extra = None
-        ipa = english_ipa(token.text, token.lemma_, us_dict, rp_dict)
+        ipa = english_ipa(
+            token.text,
+            token.lemma_,
+            token.tag_,
+            us_dict,
+            rp_dict,
+            sentence=token.sent.text,
+            auxiliaries=tuple(
+                child.lemma_.lower() if child.lemma_.lower() == "have" else child.text.lower()
+                for child in token.children
+                if child.dep_.startswith("aux")
+            ),
+            dep=token.dep_,
+        )
         if ipa:
             extra = {"ipa": ipa}
         tokens.append(

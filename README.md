@@ -101,7 +101,7 @@ curl http://localhost:3000/v1/tokenize \
 
 - 缩写和连字符词会拆开，例如 `doesn't` → `does` + `n't`。
 - `extra.ipa` 给出三种音标：`us` 美式、`gb` 英式自然发音、`rp` 英式播音腔。美式和 RP 优先查 [ipa-dict](https://github.com/open-dict-data/ipa-dict)，`gb` 以及词典没有的词用 espeak-ng。
-- 启动前必须能运行 `espeak-ng`。同形异音词目前取词典里的第一个读音。
+- 启动前必须能运行 `espeak-ng`。同形异音词按词性和时态选读音，例如 `read` 的现在时和过去时、`record` 的名词和动词。
 
 **中文**
 
@@ -109,6 +109,7 @@ curl http://localhost:3000/v1/tokenize \
 - 成语、习用语、英文单词和部分未登录词的 `pos` 是 `other`。
 - `lemma` 与原词相同。
 - `extra.reading` 是带调拼音，按字用空格分开，例如 `北京` → `běi jīng`。多音字按词判断，例如 `银行` → `yín háng`。
+- 分词继续用 jieba 词典，拼音继续用 `pypinyin-dict` 的 `large_pinyin`。`还钱`、`一行人` 这类容易切错的词会先补进分词词典；`地` 作助词时读 `de`，`跑得快` 里的 `得` 读 `de`。
 
 **韩语**
 
