@@ -3,19 +3,19 @@
 Kiwi 输出语素，而韩语的词干和词尾会融合在同一个字里：
 「갑니다」= 가 + ᆸ니다，两者共用「갑」，无法各自对应原文的一段。
 所以这里把语素合并成 token：助词单独成词，动词和词尾合并，
-原始语素放在 extra.morphemes。
-实际发音按标准发音法转写后再标罗马音，放在 extra.reading。
+原始语素放在 morphemes。
+实际发音按标准发音法转写后再标罗马音，放在 pronunciation。
 """
 
 from collections.abc import Iterable
 from importlib.metadata import version
 
 from kiwipiepy import Kiwi
-from kiwipiepy import Token as Morpheme
+from kiwipiepy import Token as KiwiMorpheme
 
 from sentence.pos import to_pos
 from sentence.pronounce import korean_romanization
-from sentence.schemas import Token, TokenizeOptions, UPos
+from sentence.schemas import Morpheme, Pronunciation, Token, TokenizeOptions, UPos
 from sentence.text import utf16_offsets
 
 # Kiwi 标签（世宗标签集）→ UD 词性
@@ -79,7 +79,7 @@ _SUFFIXES = frozenset({"XSN", "XSV", "XSA", "XSM"})
 _PREDICATES = frozenset({"VV", "VA", "VX", "VCP", "VCN", "XSV", "XSA"})
 
 
-def _tag(morpheme: Morpheme) -> str:
+def _tag(morpheme: KiwiMorpheme) -> str:
     """去掉规则/不规则活用标记：VA-I → VA。"""
     return morpheme.tag.partition("-")[0]
 
@@ -114,18 +114,20 @@ class Engine:
                     lemma=lemma,
                     pos=to_pos(pos),
                     raw_pos=[m.tag for m in group],
-                    extra={
-                        "reading": reading,
-                        "morphemes": [{"form": m.form, "tag": m.tag} for m in group],
-                    },
+                    pronunciation=(
+                        Pronunciation(system="romanization", text=reading)
+                        if reading
+                        else None
+                    ),
+                    morphemes=[Morpheme(form=m.form, tag=m.tag) for m in group],
                 )
             )
         return tokens
 
 
-def _group(morphemes: Iterable[Morpheme]) -> list[list[Morpheme]]:
+def _group(morphemes: Iterable[KiwiMorpheme]) -> list[list[KiwiMorpheme]]:
     """把语素合并成互不重叠的 token。"""
-    groups: list[list[Morpheme]] = []
+    groups: list[list[KiwiMorpheme]] = []
     end = 0
     for morpheme in morphemes:
         tag = _tag(morpheme)
@@ -145,7 +147,7 @@ def _group(morphemes: Iterable[Morpheme]) -> list[list[Morpheme]]:
     return groups
 
 
-def _lemma_and_upos(group: list[Morpheme]) -> tuple[str, UPos]:
+def _lemma_and_upos(group: list[KiwiMorpheme]) -> tuple[str, UPos]:
     """词干决定词典形和词性：이해 + 하 + 지 → 이해하다 / VERB。"""
     stem = [group[0]]
     for morpheme in group[1:]:

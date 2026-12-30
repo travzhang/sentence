@@ -69,7 +69,7 @@ function renderSurface(token, lang) {
 
 function renderJapanese(token) {
   const surface = token.text
-  const reading = token.extra?.reading
+  const reading = token.pronunciation?.text
   if (!reading || !KANJI.test(surface)) return escapeHtml(surface)
 
   const hiraReading = toHiragana(reading)
@@ -108,7 +108,7 @@ function renderJapanese(token) {
 }
 
 function renderChinese(token) {
-  const reading = token.extra?.reading
+  const reading = token.pronunciation?.text
   if (!reading) return escapeHtml(token.text)
   const chars = [...token.text]
   const syllables = reading.split(' ')
@@ -125,7 +125,7 @@ function renderChinese(token) {
 }
 
 function renderKorean(token) {
-  const reading = token.extra?.reading
+  const reading = token.pronunciation?.text
   if (!reading || !HANGUL.test(token.text)) {
     return escapeHtml(token.text)
   }
@@ -133,7 +133,7 @@ function renderKorean(token) {
 }
 
 function renderEnglish(token) {
-  const ipa = token.extra?.ipa?.us
+  const ipa = token.pronunciation?.variants?.us ?? token.pronunciation?.text
   if (!ipa) return escapeHtml(token.text)
   return `<ruby>${escapeHtml(token.text)}<rt>${escapeHtml(ipa)}</rt></ruby>`
 }
@@ -145,12 +145,13 @@ function renderToken(token, lang) {
 
   const details = [LABELS[token.pos]]
   if (token.lemma !== token.text) details.push(`原形: ${token.lemma}`)
-  if (token.extra?.reading) details.push(`读音: ${token.extra.reading}`)
-  if (token.extra?.ipa) {
-    const { us, gb, rp } = token.extra.ipa
+  if (token.pronunciation?.system === 'ipa') {
+    const { us, gb, rp } = token.pronunciation.variants ?? {}
     if (us) details.push(`美式: ${us}`)
     if (gb) details.push(`英式: ${gb}`)
     if (rp) details.push(`RP: ${rp}`)
+  } else if (token.pronunciation?.text) {
+    details.push(`读音: ${token.pronunciation.text}`)
   }
   return `<span data-style="${STYLES[token.pos]}" title="${escapeHtml(details.join(' · '))}">${text}</span>`
 }

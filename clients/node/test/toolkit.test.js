@@ -64,7 +64,7 @@ test('悬停提示包含原形和读音', () => {
   const html = renderFragment({
     lang: 'ja',
     text: '行き',
-    tokens: [token('行き', 0, 'verb', { lemma: '行く', extra: { reading: 'イキ' } })],
+    tokens: [token('行き', 0, 'verb', { lemma: '行く', pronunciation: { system: 'katakana', text: 'イキ' } })],
   })
   assert.ok(html.includes('title="动词 · 原形: 行く · 读音: イキ"'))
 })
@@ -74,9 +74,9 @@ test('汉字上方标注平假名，送假名不重复标注', () => {
     lang: 'ja',
     text: '日本で食べる',
     tokens: [
-      token('日本', 0, 'noun', { extra: { reading: 'ニッポン' } }),
-      token('で', 2, 'particle', { extra: { reading: 'デ' } }),
-      token('食べる', 3, 'verb', { extra: { reading: 'タベル' } }),
+      token('日本', 0, 'noun', { pronunciation: { system: 'katakana', text: 'ニッポン' } }),
+      token('で', 2, 'particle', { pronunciation: { system: 'katakana', text: 'デ' } }),
+      token('食べる', 3, 'verb', { pronunciation: { system: 'katakana', text: 'タベル' } }),
     ],
   })
   assert.ok(html.includes('<ruby>日本<rt>にっぽん</rt></ruby>'))
@@ -89,21 +89,21 @@ test('汉语拼音、韩语发音和英语 IPA 标在词上方', () => {
   const zh = renderFragment({
     lang: 'zh',
     text: '北京',
-    tokens: [token('北京', 0, 'noun', { extra: { reading: 'běi jīng' } })],
+    tokens: [token('北京', 0, 'noun', { pronunciation: { system: 'pinyin', text: 'běi jīng' } })],
   })
   assert.ok(zh.includes('<ruby>北<rt>běi</rt></ruby><ruby>京<rt>jīng</rt></ruby>'))
 
   const ko = renderFragment({
     lang: 'ko',
     text: '같이',
-    tokens: [token('같이', 0, 'adverb', { extra: { reading: 'gachi' } })],
+    tokens: [token('같이', 0, 'adverb', { pronunciation: { system: 'romanization', text: 'gachi' } })],
   })
   assert.ok(ko.includes('<ruby>같이<rt>gachi</rt></ruby>'))
 
   const en = renderFragment({
     lang: 'en',
     text: 'hello',
-    tokens: [token('hello', 0, 'noun', { extra: { ipa: { us: 'həˈloʊ', gb: 'həˈləʊ', rp: 'həˈləʊ' } } })],
+    tokens: [token('hello', 0, 'noun', { pronunciation: { system: 'ipa', text: 'həˈloʊ', variants: { us: 'həˈloʊ', gb: 'həˈləʊ', rp: 'həˈləʊ' } } })],
   })
   assert.ok(en.includes('<ruby>hello<rt>həˈloʊ</rt></ruby>'))
   assert.ok(en.includes('美式: həˈloʊ · 英式: həˈləʊ · RP: həˈləʊ'))

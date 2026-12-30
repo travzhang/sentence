@@ -18,11 +18,12 @@
             "*",
             "*"
           ],
-          "extra": {
-            "reading": "トウキョウト",
-            "normalizedForm": "東京都",
-            "oov": false
-          }
+          "pronunciation": {
+            "system": "katakana",
+            "text": "トウキョウト"
+          },
+          "normalizedForm": "東京都",
+          "oov": false
         },
         {
           "text": "に",
@@ -38,11 +39,12 @@
             "*",
             "*"
           ],
-          "extra": {
-            "reading": "ニ",
-            "normalizedForm": "に",
-            "oov": false
-          }
+          "pronunciation": {
+            "system": "katakana",
+            "text": "ニ"
+          },
+          "normalizedForm": "に",
+          "oov": false
         },
         {
           "text": "行きます",
@@ -58,23 +60,24 @@
             "五段-カ行",
             "連用形-一般"
           ],
-          "extra": {
-            "reading": "イキマス",
-            "normalizedForm": "行くます",
-            "oov": false,
-            "morphemes": [
-              {
-                "form": "行き",
-                "lemma": "行く",
-                "pos": "動詞"
-              },
-              {
-                "form": "ます",
-                "lemma": "ます",
-                "pos": "助動詞"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "katakana",
+            "text": "イキマス"
+          },
+          "normalizedForm": "行くます",
+          "oov": false,
+          "morphemes": [
+            {
+              "form": "行き",
+              "lemma": "行く",
+              "pos": "動詞"
+            },
+            {
+              "form": "ます",
+              "lemma": "ます",
+              "pos": "助動詞"
+            }
+          ]
         },
         {
           "text": "。",
@@ -90,11 +93,12 @@
             "*",
             "*"
           ],
-          "extra": {
-            "reading": "。",
-            "normalizedForm": "。",
-            "oov": false
-          }
+          "pronunciation": {
+            "system": "katakana",
+            "text": "。"
+          },
+          "normalizedForm": "。",
+          "oov": false
         }
       ]
     },
@@ -114,11 +118,12 @@
             "*",
             "*"
           ],
-          "extra": {
-            "reading": "ワタクシ",
-            "normalizedForm": "私",
-            "oov": false
-          }
+          "pronunciation": {
+            "system": "katakana",
+            "text": "ワタクシ"
+          },
+          "normalizedForm": "私",
+          "oov": false
         },
         {
           "text": "は",
@@ -134,11 +139,12 @@
             "*",
             "*"
           ],
-          "extra": {
-            "reading": "ハ",
-            "normalizedForm": "は",
-            "oov": false
-          }
+          "pronunciation": {
+            "system": "katakana",
+            "text": "ハ"
+          },
+          "normalizedForm": "は",
+          "oov": false
         },
         {
           "text": "寿司",
@@ -154,11 +160,12 @@
             "*",
             "*"
           ],
-          "extra": {
-            "reading": "スシ",
-            "normalizedForm": "寿司",
-            "oov": false
-          }
+          "pronunciation": {
+            "system": "katakana",
+            "text": "スシ"
+          },
+          "normalizedForm": "寿司",
+          "oov": false
         },
         {
           "text": "を",
@@ -174,11 +181,12 @@
             "*",
             "*"
           ],
-          "extra": {
-            "reading": "ヲ",
-            "normalizedForm": "を",
-            "oov": false
-          }
+          "pronunciation": {
+            "system": "katakana",
+            "text": "ヲ"
+          },
+          "normalizedForm": "を",
+          "oov": false
         },
         {
           "text": "食べています",
@@ -194,33 +202,34 @@
             "下一段-バ行",
             "連用形-一般"
           ],
-          "extra": {
-            "reading": "タベテイマス",
-            "normalizedForm": "食べるて居るます",
-            "oov": false,
-            "morphemes": [
-              {
-                "form": "食べ",
-                "lemma": "食べる",
-                "pos": "動詞"
-              },
-              {
-                "form": "て",
-                "lemma": "て",
-                "pos": "助詞"
-              },
-              {
-                "form": "い",
-                "lemma": "いる",
-                "pos": "動詞"
-              },
-              {
-                "form": "ます",
-                "lemma": "ます",
-                "pos": "助動詞"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "katakana",
+            "text": "タベテイマス"
+          },
+          "normalizedForm": "食べるて居るます",
+          "oov": false,
+          "morphemes": [
+            {
+              "form": "食べ",
+              "lemma": "食べる",
+              "pos": "動詞"
+            },
+            {
+              "form": "て",
+              "lemma": "て",
+              "pos": "助詞"
+            },
+            {
+              "form": "い",
+              "lemma": "いる",
+              "pos": "動詞"
+            },
+            {
+              "form": "ます",
+              "lemma": "ます",
+              "pos": "助動詞"
+            }
+          ]
         },
         {
           "text": "。",
@@ -236,11 +245,12 @@
             "*",
             "*"
           ],
-          "extra": {
-            "reading": "。",
-            "normalizedForm": "。",
-            "oov": false
-          }
+          "pronunciation": {
+            "system": "katakana",
+            "text": "。"
+          },
+          "normalizedForm": "。",
+          "oov": false
         }
       ]
     }

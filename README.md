@@ -65,7 +65,9 @@ curl http://localhost:3000/v1/tokenize \
           "lemma": "東京都",
           "pos": "noun",
           "rawPos": ["名詞", "固有名詞", "地名", "一般", "*", "*"],
-          "extra": { "reading": "トウキョウト", "normalizedForm": "東京都", "oov": false }
+          "pronunciation": { "system": "katakana", "text": "トウキョウト" },
+          "normalizedForm": "東京都",
+          "oov": false
         }
       ]
     }
@@ -78,6 +80,7 @@ curl http://localhost:3000/v1/tokenize \
 - `results` 与请求里的 `texts` 一一对应。
 - `start` / `end` 是 UTF-16 偏移量，左闭右开，与 JS 的 `String.slice` 一致。
 - `pos` 是归并后的七类词性：`noun`、`verb`、`adjective`、`adverb`、`particle`、`auxiliary`、`other`。`rawPos` 保留引擎的原始标签。
+- `pronunciation` 是读音。`system` 标明注音体系，`text` 是默认展示用的读音。没有读音的 token 不返回这个字段。
 - 归并规则：名词、专有名词、代词 → `noun`；介词/助词、并列连词、从属连词、限定词 → `particle`；数词、标点、符号、感叹词和其他 → `other`。
 - 空白不作为 token 返回，纯空白文本的 `tokens` 是空数组。
 - 单条文本不能超过 100000 个字符。
@@ -89,7 +92,7 @@ curl http://localhost:3000/v1/tokenize \
 **日语**
 
 - `options.mode` 指定切分粒度：`A` 最短，`B` 居中，`C` 最长（默认）。
-- `extra` 包含读音 `reading`、正规化表记 `normalizedForm` 和是否未登录词 `oov`。合并后的活用词还有 `morphemes`。
+- `pronunciation.system` 是 `katakana`，`pronunciation.text` 是片假名读音。另有正规化表记 `normalizedForm` 和是否未登录词 `oov`。合并后的活用词还有 `morphemes`。
 - 单条文本的 UTF-8 编码不能超过 49149 字节。
 - 动词、形容词、形状词的活用收成一个 token，例如 `行きます`、`食べています`、`高かった`、`静かです`。サ変连同前面的名词一起合并，例如 `民営化されました`。`lemma` 是词典形，例如 `行きます` → `行く`，`民営化されました` → `民営化する`。
 - `普通`、`一般的` 这类「形状詞可能」名词：后面紧跟 `だ`、`です`、`な`、`に` 一类助动词时，按形状词收成形容词，例如 `普通です`、`一般的な`。`普通の人` 里后面接 `の`，仍标 `noun`。
@@ -100,7 +103,7 @@ curl http://localhost:3000/v1/tokenize \
 **英语**
 
 - 缩写和连字符词会拆开，例如 `doesn't` → `does` + `n't`。
-- `extra.ipa` 给出三种音标：`us` 美式、`gb` 英式自然发音、`rp` 英式播音腔。美式和 RP 优先查 [ipa-dict](https://github.com/open-dict-data/ipa-dict)，`gb` 以及词典没有的词用 espeak-ng。
+- `pronunciation.system` 是 `ipa`。`pronunciation.text` 是美式音标，`pronunciation.variants` 给出 `us` 美式、`gb` 英式自然发音、`rp` 英式播音腔。美式和 RP 优先查 [ipa-dict](https://github.com/open-dict-data/ipa-dict)，`gb` 以及词典没有的词用 espeak-ng。
 - 启动前必须能运行 `espeak-ng`。同形异音词按词性和时态选读音，例如 `read` 的现在时和过去时、`record` 的名词和动词。
 
 **中文**
@@ -108,15 +111,15 @@ curl http://localhost:3000/v1/tokenize \
 - 词性主要来自词典，不看上下文，准确度有限。
 - 成语、习用语、英文单词和部分未登录词的 `pos` 是 `other`。
 - `lemma` 与原词相同。
-- `extra.reading` 是带调拼音，按字用空格分开，例如 `北京` → `běi jīng`。多音字按词判断，例如 `银行` → `yín háng`。
+- `pronunciation.system` 是 `pinyin`，`pronunciation.text` 是带调拼音，按字用空格分开，例如 `北京` → `běi jīng`。多音字按词判断，例如 `银行` → `yín háng`。
 - 分词继续用 jieba 词典，拼音继续用 `pypinyin-dict` 的 `large_pinyin`。`还钱`、`一行人` 这类容易切错的词会先补进分词词典；`地` 作助词时读 `de`，`跑得快` 里的 `得` 读 `de`。
 
 **韩语**
 
 - 助词单独成词，动词、形容词与词尾合并：`학교에 갑니다` → `학교` + `에` + `갑니다`。
 - `lemma` 是词典形，例如 `갑니다` → `가다`。
-- `extra.morphemes` 是合并前的语素，`rawPos` 是这些语素的标签。
-- `extra.reading` 是罗马音，按标准发音转写，例如 `같이` → `gachi`，`학교` → `hakgyo`。紧音化不写入罗马音。
+- `morphemes` 是合并前的语素，`rawPos` 是这些语素的标签。
+- `pronunciation.system` 是 `romanization`，`pronunciation.text` 是罗马音，按标准发音转写，例如 `같이` → `gachi`，`학교` → `hakgyo`。紧音化不写入罗马音。
 
 ## Node.js 工具箱
 

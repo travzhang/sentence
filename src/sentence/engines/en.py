@@ -12,7 +12,7 @@ from spacy.tokens import Doc
 
 from sentence.pos import to_pos
 from sentence.pronounce import english_ipa, load_ipa_dicts, require_espeak
-from sentence.schemas import Token, TokenizeOptions, UPos
+from sentence.schemas import IpaVariants, Pronunciation, Token, TokenizeOptions, UPos
 from sentence.text import utf16_offsets
 
 _UPOS = frozenset(get_args(UPos))
@@ -51,7 +51,6 @@ def _to_tokens(
     for token in doc:
         if token.is_space:
             continue
-        extra = None
         ipa = english_ipa(
             token.text,
             token.lemma_,
@@ -66,8 +65,13 @@ def _to_tokens(
             ),
             dep=token.dep_,
         )
+        pronunciation = None
         if ipa:
-            extra = {"ipa": ipa}
+            pronunciation = Pronunciation(
+                system="ipa",
+                text=ipa.get("us") or ipa.get("gb") or ipa.get("rp") or "",
+                variants=IpaVariants(**ipa),
+            )
         tokens.append(
             Token(
                 text=token.text,
@@ -76,7 +80,7 @@ def _to_tokens(
                 lemma=token.lemma_,
                 pos=to_pos(to_upos(token.pos_)),
                 raw_pos=[token.tag_],
-                extra=extra,
+                pronunciation=pronunciation,
             )
         )
     return tokens

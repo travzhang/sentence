@@ -13,8 +13,10 @@
           "rawPos": [
             "PRP"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈaɪ",
+            "variants": {
               "us": "ˈaɪ",
               "gb": "ˈaɪ",
               "rp": "ˈaɪ"
@@ -30,8 +32,10 @@
           "rawPos": [
             "VBD"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈwɛnt",
+            "variants": {
               "us": "ˈwɛnt",
               "gb": "wˈɛnt",
               "rp": "wˈɛnt"
@@ -47,8 +51,10 @@
           "rawPos": [
             "IN"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈtu",
+            "variants": {
               "us": "ˈtu",
               "gb": "tˈuː",
               "rp": "tˈuː"
@@ -64,8 +70,10 @@
           "rawPos": [
             "NNP"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈnju",
+            "variants": {
               "us": "ˈnju",
               "gb": "njˈuː",
               "rp": "njˈuː"
@@ -81,8 +89,10 @@
           "rawPos": [
             "NNP"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈjɔɹk",
+            "variants": {
               "us": "ˈjɔɹk",
               "gb": "jˈɔːk",
               "rp": "jˈɔːk"
@@ -98,8 +108,10 @@
           "rawPos": [
             "IN"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈwɪð",
+            "variants": {
               "us": "ˈwɪð",
               "gb": "wˈɪð",
               "rp": "wˈɪð"
@@ -115,8 +127,10 @@
           "rawPos": [
             "PRP$"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈmaɪ",
+            "variants": {
               "us": "ˈmaɪ",
               "gb": "mˈaɪ",
               "rp": "mˈaɪ"
@@ -132,8 +146,10 @@
           "rawPos": [
             "NNS"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈfɹɛndz",
+            "variants": {
               "us": "ˈfɹɛndz",
               "gb": "fɹˈɛndz",
               "rp": "fɹˈɛndz"
@@ -149,8 +165,10 @@
           "rawPos": [
             "JJ"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈɫæs",
+            "variants": {
               "us": "ˈɫæs",
               "gb": "lˈast",
               "rp": "lˈɑːst"
@@ -166,8 +184,10 @@
           "rawPos": [
             "NN"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈwik",
+            "variants": {
               "us": "ˈwik",
               "gb": "wˈiːk",
               "rp": "wˈiːk"
@@ -197,8 +217,10 @@
           "rawPos": [
             "PRP"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈʃi",
+            "variants": {
               "us": "ˈʃi",
               "gb": "ʃˈiː",
               "rp": "ʃˈiː"
@@ -214,8 +236,10 @@
           "rawPos": [
             "VBZ"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈdəz",
+            "variants": {
               "us": "ˈdəz",
               "gb": "dˈʌz",
               "rp": "dˈʌz"
@@ -231,8 +255,10 @@
           "rawPos": [
             "RB"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈnɑt",
+            "variants": {
               "us": "ˈnɑt",
               "gb": "nˈɒt",
               "rp": "nˈɒt"
@@ -248,8 +274,10 @@
           "rawPos": [
             "VB"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈɫaɪk",
+            "variants": {
               "us": "ˈɫaɪk",
               "gb": "lˈaɪk",
               "rp": "lˈaɪk"
@@ -265,8 +293,10 @@
           "rawPos": [
             "DT"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈðə",
+            "variants": {
               "us": "ˈðə",
               "gb": "ðˈə",
               "rp": "ðə"
@@ -282,8 +312,10 @@
           "rawPos": [
             "JJ"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈnju",
+            "variants": {
               "us": "ˈnju",
               "gb": "njˈuː",
               "rp": "njˈuː"
@@ -299,8 +331,10 @@
           "rawPos": [
             "NN"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "dɪˈzaɪn",
+            "variants": {
               "us": "dɪˈzaɪn",
               "gb": "dɪzˈaɪn",
               "rp": "dɪzˈaɪn"
@@ -326,8 +360,10 @@
           "rawPos": [
             "CC"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈbət",
+            "variants": {
               "us": "ˈbət",
               "gb": "bˈʌt",
               "rp": "bˈʌt"
@@ -343,8 +379,10 @@
           "rawPos": [
             "PRP"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈaɪ",
+            "variants": {
               "us": "ˈaɪ",
               "gb": "ˈaɪ",
               "rp": "ˈaɪ"
@@ -360,8 +398,10 @@
           "rawPos": [
             "VBP"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈhæv",
+            "variants": {
               "us": "ˈhæv",
               "gb": "hˈav",
               "rp": "hˈæv"
@@ -377,8 +417,10 @@
           "rawPos": [
             "CD"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈtu",
+            "variants": {
               "us": "ˈtu",
               "gb": "tˈuː",
               "rp": "tˈuː"
@@ -394,8 +436,10 @@
           "rawPos": [
             "JJR"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈbɛtɝ",
+            "variants": {
               "us": "ˈbɛtɝ",
               "gb": "bˈɛtə",
               "rp": "bˈɛtɐ"
@@ -411,8 +455,10 @@
           "rawPos": [
             "NNS"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "aɪˈdiəz",
+            "variants": {
               "us": "aɪˈdiəz",
               "gb": "aɪdˈiəz",
               "rp": "aɪdˈiəz"
@@ -442,8 +488,10 @@
           "rawPos": [
             "IN"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈɪf",
+            "variants": {
               "us": "ˈɪf",
               "gb": "ˈɪf",
               "rp": "ˈɪf"
@@ -459,8 +507,10 @@
           "rawPos": [
             "PRP"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈɪt",
+            "variants": {
               "us": "ˈɪt",
               "gb": "ˈɪt",
               "rp": "ˈɪt"
@@ -476,8 +526,10 @@
           "rawPos": [
             "VBZ"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈɹeɪnz",
+            "variants": {
               "us": "ˈɹeɪnz",
               "gb": "ɹˈeɪnz",
               "rp": "ɹˈeɪnz"
@@ -493,8 +545,10 @@
           "rawPos": [
             "NN"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "təˈmɑˌɹoʊ",
+            "variants": {
               "us": "təˈmɑˌɹoʊ",
               "gb": "təmˈɒɹəʊ",
               "rp": "təmˈɒɹəʊ"
@@ -520,8 +574,10 @@
           "rawPos": [
             "PRP"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈwi",
+            "variants": {
               "us": "ˈwi",
               "gb": "wˈiː",
               "rp": "wˈiː"
@@ -537,8 +593,10 @@
           "rawPos": [
             "MD"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈwɪɫ",
+            "variants": {
               "us": "ˈwɪɫ",
               "gb": "wˈɪl",
               "rp": "wˈɪl"
@@ -554,8 +612,10 @@
           "rawPos": [
             "VB"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈsteɪ",
+            "variants": {
               "us": "ˈsteɪ",
               "gb": "stˈeɪ",
               "rp": "stˈeɪ"
@@ -571,8 +631,10 @@
           "rawPos": [
             "IN"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈæt",
+            "variants": {
               "us": "ˈæt",
               "gb": "ˈat",
               "rp": "ˈæt"
@@ -588,8 +650,10 @@
           "rawPos": [
             "NN"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈhoʊm",
+            "variants": {
               "us": "ˈhoʊm",
               "gb": "hˈəʊm",
               "rp": "hˈəʊm"
@@ -605,8 +669,10 @@
           "rawPos": [
             "CC"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈænd",
+            "variants": {
               "us": "ˈænd",
               "gb": "ˈand",
               "rp": "ˈænd"
@@ -622,8 +688,10 @@
           "rawPos": [
             "VB"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈwɑtʃ",
+            "variants": {
               "us": "ˈwɑtʃ",
               "gb": "wˈɒtʃ",
               "rp": "wˈɒtʃ"
@@ -639,8 +707,10 @@
           "rawPos": [
             "DT"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈeɪ",
+            "variants": {
               "us": "ˈeɪ",
               "gb": "ˈeɪ",
               "rp": "ˈeɪ"
@@ -656,8 +726,10 @@
           "rawPos": [
             "NN"
           ],
-          "extra": {
-            "ipa": {
+          "pronunciation": {
+            "system": "ipa",
+            "text": "ˈmuvi",
+            "variants": {
               "us": "ˈmuvi",
               "gb": "mˈuːvi",
               "rp": "mˈuːvi"

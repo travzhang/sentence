@@ -8,7 +8,10 @@
  * @property {string} lemma
  * @property {'noun' | 'verb' | 'adjective' | 'adverb' | 'particle' | 'auxiliary' | 'other'} pos
  * @property {string[]} rawPos
- * @property {Record<string, any>} [extra]
+ * @property {{ system: string, text: string, variants?: { us?: string, gb?: string, rp?: string } }} [pronunciation]
+ * @property {string} [normalizedForm]
+ * @property {boolean} [oov]
+ * @property {Array<{ form: string, lemma?: string, pos?: string, tag?: string }>} [morphemes]
  */
 
 const DEFAULT_BASE_URL = 'http://localhost:3000'

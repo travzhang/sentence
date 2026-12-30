@@ -13,8 +13,9 @@
           "rawPos": [
             "r"
           ],
-          "extra": {
-            "reading": "wǒ"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "wǒ"
           }
         },
         {
@@ -26,8 +27,9 @@
           "rawPos": [
             "t"
           ],
-          "extra": {
-            "reading": "zuó tiān"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "zuó tiān"
           }
         },
         {
@@ -39,8 +41,9 @@
           "rawPos": [
             "c"
           ],
-          "extra": {
-            "reading": "hé"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "hé"
           }
         },
         {
@@ -52,8 +55,9 @@
           "rawPos": [
             "n"
           ],
-          "extra": {
-            "reading": "péng you"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "péng you"
           }
         },
         {
@@ -65,8 +69,9 @@
           "rawPos": [
             "m"
           ],
-          "extra": {
-            "reading": "yì qǐ"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "yì qǐ"
           }
         },
         {
@@ -78,8 +83,9 @@
           "rawPos": [
             "v"
           ],
-          "extra": {
-            "reading": "qù"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "qù"
           }
         },
         {
@@ -91,8 +97,9 @@
           "rawPos": [
             "ul"
           ],
-          "extra": {
-            "reading": "le"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "le"
           }
         },
         {
@@ -104,8 +111,9 @@
           "rawPos": [
             "ns"
           ],
-          "extra": {
-            "reading": "běi jīng"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "běi jīng"
           }
         },
         {
@@ -131,8 +139,9 @@
           "rawPos": [
             "r"
           ],
-          "extra": {
-            "reading": "tā"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "tā"
           }
         },
         {
@@ -144,8 +153,9 @@
           "rawPos": [
             "p"
           ],
-          "extra": {
-            "reading": "zài"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "zài"
           }
         },
         {
@@ -157,8 +167,9 @@
           "rawPos": [
             "n"
           ],
-          "extra": {
-            "reading": "tú shū guǎn"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "tú shū guǎn"
           }
         },
         {
@@ -170,8 +181,9 @@
           "rawPos": [
             "ad"
           ],
-          "extra": {
-            "reading": "rèn zhēn"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "rèn zhēn"
           }
         },
         {
@@ -183,8 +195,9 @@
           "rawPos": [
             "uv"
           ],
-          "extra": {
-            "reading": "de"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "de"
           }
         },
         {
@@ -196,8 +209,9 @@
           "rawPos": [
             "v"
           ],
-          "extra": {
-            "reading": "kàn shū"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "kàn shū"
           }
         },
         {
@@ -219,8 +233,9 @@
           "rawPos": [
             "v"
           ],
-          "extra": {
-            "reading": "méi yǒu"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "méi yǒu"
           }
         },
         {
@@ -232,8 +247,9 @@
           "rawPos": [
             "v"
           ],
-          "extra": {
-            "reading": "zhù yì"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "zhù yì"
           }
         },
         {
@@ -245,8 +261,9 @@
           "rawPos": [
             "v"
           ],
-          "extra": {
-            "reading": "dào"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "dào"
           }
         },
         {
@@ -258,8 +275,9 @@
           "rawPos": [
             "f"
           ],
-          "extra": {
-            "reading": "wài miàn"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "wài miàn"
           }
         },
         {
@@ -271,8 +289,9 @@
           "rawPos": [
             "v"
           ],
-          "extra": {
-            "reading": "xià yǔ"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "xià yǔ"
           }
         },
         {
@@ -284,8 +303,9 @@
           "rawPos": [
             "ul"
           ],
-          "extra": {
-            "reading": "le"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "le"
           }
         },
         {
@@ -311,8 +331,9 @@
           "rawPos": [
             "c"
           ],
-          "extra": {
-            "reading": "rú guǒ"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "rú guǒ"
           }
         },
         {
@@ -324,8 +345,9 @@
           "rawPos": [
             "t"
           ],
-          "extra": {
-            "reading": "míng tiān"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "míng tiān"
           }
         },
         {
@@ -337,8 +359,9 @@
           "rawPos": [
             "n"
           ],
-          "extra": {
-            "reading": "tiān qì"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "tiān qì"
           }
         },
         {
@@ -350,8 +373,9 @@
           "rawPos": [
             "a"
           ],
-          "extra": {
-            "reading": "hǎo"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "hǎo"
           }
         },
         {
@@ -373,8 +397,9 @@
           "rawPos": [
             "r"
           ],
-          "extra": {
-            "reading": "wǒ men"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "wǒ men"
           }
         },
         {
@@ -386,8 +411,9 @@
           "rawPos": [
             "d"
           ],
-          "extra": {
-            "reading": "jiù"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "jiù"
           }
         },
         {
@@ -399,8 +425,9 @@
           "rawPos": [
             "v"
           ],
-          "extra": {
-            "reading": "qù"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "qù"
           }
         },
         {
@@ -412,8 +439,9 @@
           "rawPos": [
             "n"
           ],
-          "extra": {
-            "reading": "gōng yuán"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "gōng yuán"
           }
         },
         {
@@ -425,8 +453,9 @@
           "rawPos": [
             "n"
           ],
-          "extra": {
-            "reading": "sàn bù"
+          "pronunciation": {
+            "system": "pinyin",
+            "text": "sàn bù"
           }
         },
         {

@@ -4,7 +4,7 @@ Sudachi 按形态素切开，活用会拆成词干、助动词和て形。
 这里把同一段活用收成一个 token：行きます、食べています、高かった、静かです。
 形状詞可能名词后面接だ、です一类助动词时，也按形状词收成一块：普通です、一般的な。
 サ変连同前面的名词一起合并：民営化されました。
-合并前的形态素放在 extra.morphemes。
+合并前的形态素放在 morphemes。
 """
 
 from collections.abc import Sequence
@@ -14,7 +14,7 @@ from importlib.metadata import version
 from sudachipy import Dictionary, Tokenizer
 
 from sentence.pos import to_pos
-from sentence.schemas import Token, TokenizeOptions, UPos
+from sentence.schemas import Morpheme, Pronunciation, Token, TokenizeOptions, UPos
 from sentence.text import InvalidTextError, utf16_offsets
 
 # Sudachi 对单条文本的上限（UTF-8 字节）
@@ -248,16 +248,15 @@ def _attaches(
 
 def _to_token(group: list[_Morpheme], text: str, offsets: list[int]) -> Token:
     head = _head(group)
-    extra: dict = {
-        "reading": "".join(item.reading for item in group),
-        "normalizedForm": "".join(item.normalized for item in group),
-        "oov": any(item.oov for item in group),
-    }
-    if len(group) > 1:
-        extra["morphemes"] = [
-            {"form": item.surface, "lemma": item.lemma, "pos": item.pos0}
+    reading = "".join(item.reading for item in group)
+    morphemes = (
+        [
+            Morpheme(form=item.surface, lemma=item.lemma, pos=item.pos0)
             for item in group
         ]
+        if len(group) > 1
+        else None
+    )
     surface = text[group[0].begin : group[-1].end]
     upos = (
         "NUM"
@@ -275,7 +274,10 @@ def _to_token(group: list[_Morpheme], text: str, offsets: list[int]) -> Token:
         lemma=_lemma(group),
         pos=to_pos(upos),
         raw_pos=list(head.raw_pos),
-        extra=extra,
+        pronunciation=Pronunciation(system="katakana", text=reading) if reading else None,
+        normalized_form="".join(item.normalized for item in group),
+        oov=any(item.oov for item in group),
+        morphemes=morphemes,
     )
 
 

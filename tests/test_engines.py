@@ -22,14 +22,16 @@ def test_ja_token_shape(tokenize):
         "lemma": "東京都",
         "pos": "noun",
         "rawPos": ["名詞", "固有名詞", "地名", "一般", "*", "*"],
-        "extra": {"reading": "トウキョウト", "normalizedForm": "東京都", "oov": False},
+        "pronunciation": {"system": "katakana", "text": "トウキョウト"},
+        "normalizedForm": "東京都",
+        "oov": False,
     }
     assert summary(tokens)[1:] == [
         ("に", "に", "particle"),
         ("行きます", "行く", "verb"),
         ("。", "。", "other"),
     ]
-    assert tokens[2]["extra"]["morphemes"] == [
+    assert tokens[2]["morphemes"] == [
         {"form": "行き", "lemma": "行く", "pos": "動詞"},
         {"form": "ます", "lemma": "ます", "pos": "助動詞"},
     ]
@@ -117,9 +119,10 @@ def test_en_token_shape(tokenize):
     assert tokens[1]["lemma"] == "go"
     assert tokens[1]["pos"] == "verb"
     assert tokens[1]["rawPos"] == ["VBD"]
-    assert tokens[1]["extra"]["ipa"]["us"]
-    assert tokens[1]["extra"]["ipa"]["gb"]
-    assert tokens[1]["extra"]["ipa"]["rp"]
+    assert tokens[1]["pronunciation"]["system"] == "ipa"
+    assert tokens[1]["pronunciation"]["text"] == tokens[1]["pronunciation"]["variants"]["us"]
+    assert tokens[1]["pronunciation"]["variants"]["gb"]
+    assert tokens[1]["pronunciation"]["variants"]["rp"]
 
 
 def test_en_contractions_are_split(tokenize):
@@ -156,33 +159,36 @@ def test_en_heteronyms_follow_pos_and_tense(tokenize):
         "live music",
         "to live",
     )
-    assert next(token["extra"]["ipa"]["us"] for token in present if token["text"] == "read") == "ˈɹid"
-    assert next(token["extra"]["ipa"]["us"] for token in past if token["text"] == "read") == "ˈɹɛd"
-    assert next(token["extra"]["ipa"]["us"] for token in asked if token["text"] == "read") == "ˈɹɛd"
-    assert next(token["extra"]["ipa"]["us"] for token in noun if token["text"] == "record") == "ˈɹɛkɝd"
-    assert next(token["extra"]["ipa"]["us"] for token in verb if token["text"] == "record") == "ɹəˈkɔɹd"
-    assert next(token["extra"]["ipa"]["us"] for token in adj if token["text"] == "live") == "ˈɫaɪv"
-    assert next(token["extra"]["ipa"]["us"] for token in live if token["text"] == "live") == "ˈɫɪv"
+    assert next(token["pronunciation"]["variants"]["us"] for token in present if token["text"] == "read") == "ˈɹid"
+    assert next(token["pronunciation"]["variants"]["us"] for token in past if token["text"] == "read") == "ˈɹɛd"
+    assert next(token["pronunciation"]["variants"]["us"] for token in asked if token["text"] == "read") == "ˈɹɛd"
+    assert next(token["pronunciation"]["variants"]["us"] for token in noun if token["text"] == "record") == "ˈɹɛkɝd"
+    assert next(token["pronunciation"]["variants"]["us"] for token in verb if token["text"] == "record") == "ɹəˈkɔɹd"
+    assert next(token["pronunciation"]["variants"]["us"] for token in adj if token["text"] == "live") == "ˈɫaɪv"
+    assert next(token["pronunciation"]["variants"]["us"] for token in live if token["text"] == "live") == "ˈɫɪv"
     [mixed] = tokenize("en", "I read books.\nI read it yesterday.")
-    reads = [token["extra"]["ipa"]["us"] for token in mixed if token["text"] == "read"]
+    reads = [token["pronunciation"]["variants"]["us"] for token in mixed if token["text"] == "read"]
     assert reads == ["ˈɹid", "ˈɹɛd"]
     perfect, habitual = tokenize(
         "en",
         "Has anybody here read the book?",
         "people that read books",
     )
-    assert next(token["extra"]["ipa"]["us"] for token in perfect if token["text"] == "read") == "ˈɹɛd"
-    assert next(token["extra"]["ipa"]["us"] for token in habitual if token["text"] == "read") == "ˈɹid"
+    assert next(token["pronunciation"]["variants"]["us"] for token in perfect if token["text"] == "read") == "ˈɹɛd"
+    assert next(token["pronunciation"]["variants"]["us"] for token in habitual if token["text"] == "read") == "ˈɹid"
 
 
 def test_en_ipa_prefers_dictionary_and_distinguishes_accents(tokenize):
     [tokens] = tokenize("en", "Hello water.")
     hello = next(token for token in tokens if token["text"] == "Hello")
     water = next(token for token in tokens if token["text"] == "water")
-    assert hello["extra"]["ipa"]["us"].startswith("hə")
-    assert "oʊ" in hello["extra"]["ipa"]["us"] or "ou" in hello["extra"]["ipa"]["us"]
-    assert hello["extra"]["ipa"]["rp"]
-    assert water["extra"]["ipa"]["gb"] != water["extra"]["ipa"]["rp"] or water["extra"]["ipa"]["us"] != water["extra"]["ipa"]["gb"]
+    assert hello["pronunciation"]["variants"]["us"].startswith("hə")
+    assert "oʊ" in hello["pronunciation"]["variants"]["us"] or "ou" in hello["pronunciation"]["variants"]["us"]
+    assert hello["pronunciation"]["variants"]["rp"]
+    assert (
+        water["pronunciation"]["variants"]["gb"] != water["pronunciation"]["variants"]["rp"]
+        or water["pronunciation"]["variants"]["us"] != water["pronunciation"]["variants"]["gb"]
+    )
 
 
 # 中文
@@ -198,8 +204,8 @@ def test_zh_words_and_pos(tokenize):
         ("。", "。", "other"),
     ]
     assert tokens[2]["rawPos"] == ["ns"]
-    assert tokens[2]["extra"]["reading"] == "běi jīng"
-    assert tokens[3]["extra"]["reading"] == "qīng huá dà xué"
+    assert tokens[2]["pronunciation"] == {"system": "pinyin", "text": "běi jīng"}
+    assert tokens[3]["pronunciation"] == {"system": "pinyin", "text": "qīng huá dà xué"}
 
 
 def test_zh_punctuation_and_symbols_are_distinguished(tokenize):
@@ -210,25 +216,25 @@ def test_zh_punctuation_and_symbols_are_distinguished(tokenize):
 
 def test_zh_polyphones_follow_the_word(tokenize):
     bank, walk = tokenize("zh", "银行", "行走")
-    assert bank[0]["extra"]["reading"] == "yín háng"
-    assert walk[0]["extra"]["reading"] == "xíng zǒu"
+    assert bank[0]["pronunciation"]["text"] == "yín háng"
+    assert walk[0]["pronunciation"]["text"] == "xíng zǒu"
 
 
 def test_zh_frequent_heteronyms_are_corrected(tokenize):
     repay, group, manner, place, particle, complement = tokenize(
         "zh", "还钱", "一行人", "跑得快", "目的地", "慢慢地", "他跑得很快"
     )
-    assert [(token["text"], token["extra"]["reading"]) for token in repay] == [
+    assert [(token["text"], token["pronunciation"]["text"]) for token in repay] == [
         ("还钱", "huán qián")
     ]
     assert group[0]["text"] == "一行人"
-    assert group[0]["extra"]["reading"] == "yī xíng rén"
-    assert manner[0]["extra"]["reading"] == "pǎo de kuài"
-    assert place[0]["extra"]["reading"] == "mù dì dì"
+    assert group[0]["pronunciation"]["text"] == "yī xíng rén"
+    assert manner[0]["pronunciation"]["text"] == "pǎo de kuài"
+    assert place[0]["pronunciation"]["text"] == "mù dì dì"
     assert particle[-1]["text"] == "地"
-    assert particle[-1]["extra"]["reading"] == "de"
+    assert particle[-1]["pronunciation"]["text"] == "de"
     de = next(token for token in complement if token["text"] == "得")
-    assert de["extra"]["reading"] == "de"
+    assert de["pronunciation"]["text"] == "de"
 
 
 # 韩语
@@ -274,16 +280,16 @@ def test_ko_morphemes_are_merged(tokenize, text, expected):
 def test_ko_keeps_morphemes(tokenize):
     [tokens] = tokenize("ko", "학교에 갑니다")
     assert tokens[-1]["rawPos"] == ["VV", "EF"]
-    assert tokens[-1]["extra"]["morphemes"] == [
+    assert tokens[-1]["morphemes"] == [
         {"form": "가", "tag": "VV"},
         {"form": "ᆸ니다", "tag": "EF"},
     ]
-    assert tokens[-1]["extra"]["reading"]
+    assert tokens[-1]["pronunciation"]["text"]
 
 
 def test_ko_standard_pronunciation(tokenize):
     [tokens] = tokenize("ko", "같이 국물을 먹었다.")
-    by_text = {token["text"]: token["extra"]["reading"] for token in tokens}
+    by_text = {token["text"]: token["pronunciation"]["text"] for token in tokens}
     assert by_text["같이"] == "gachi"
     assert by_text["국물"] == "gungmul"
 

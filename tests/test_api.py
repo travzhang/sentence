@@ -47,6 +47,10 @@ def test_response_follows_contract(client, lang):
             assert token["lemma"]
             assert token["pos"] in get_args(Pos)
             assert token["rawPos"] and all(token["rawPos"])
+            assert "extra" not in token
+            if "pronunciation" in token:
+                assert token["pronunciation"]["system"]
+                assert token["pronunciation"]["text"]
             covered += token["text"]
         # 除了空白，原文的每个字符都要出现在某个 token 里
         assert "".join(covered.split()) == "".join(text.split())

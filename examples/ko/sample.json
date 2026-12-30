@@ -13,15 +13,16 @@
           "rawPos": [
             "NP"
           ],
-          "extra": {
-            "reading": "jeo",
-            "morphemes": [
-              {
-                "form": "저",
-                "tag": "NP"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "jeo"
+          },
+          "morphemes": [
+            {
+              "form": "저",
+              "tag": "NP"
+            }
+          ]
         },
         {
           "text": "는",
@@ -32,15 +33,16 @@
           "rawPos": [
             "JX"
           ],
-          "extra": {
-            "reading": "neun",
-            "morphemes": [
-              {
-                "form": "는",
-                "tag": "JX"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "neun"
+          },
+          "morphemes": [
+            {
+              "form": "는",
+              "tag": "JX"
+            }
+          ]
         },
         {
           "text": "어제",
@@ -51,15 +53,16 @@
           "rawPos": [
             "MAG"
           ],
-          "extra": {
-            "reading": "eoje",
-            "morphemes": [
-              {
-                "form": "어제",
-                "tag": "MAG"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "eoje"
+          },
+          "morphemes": [
+            {
+              "form": "어제",
+              "tag": "MAG"
+            }
+          ]
         },
         {
           "text": "친구들",
@@ -71,19 +74,20 @@
             "NNG",
             "XSN"
           ],
-          "extra": {
-            "reading": "chingudeul",
-            "morphemes": [
-              {
-                "form": "친구",
-                "tag": "NNG"
-              },
-              {
-                "form": "들",
-                "tag": "XSN"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "chingudeul"
+          },
+          "morphemes": [
+            {
+              "form": "친구",
+              "tag": "NNG"
+            },
+            {
+              "form": "들",
+              "tag": "XSN"
+            }
+          ]
         },
         {
           "text": "과",
@@ -94,15 +98,16 @@
           "rawPos": [
             "JKB"
           ],
-          "extra": {
-            "reading": "gwa",
-            "morphemes": [
-              {
-                "form": "과",
-                "tag": "JKB"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "gwa"
+          },
+          "morphemes": [
+            {
+              "form": "과",
+              "tag": "JKB"
+            }
+          ]
         },
         {
           "text": "학교",
@@ -113,15 +118,16 @@
           "rawPos": [
             "NNG"
           ],
-          "extra": {
-            "reading": "hakgyo",
-            "morphemes": [
-              {
-                "form": "학교",
-                "tag": "NNG"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "hakgyo"
+          },
+          "morphemes": [
+            {
+              "form": "학교",
+              "tag": "NNG"
+            }
+          ]
         },
         {
           "text": "에",
@@ -132,15 +138,16 @@
           "rawPos": [
             "JKB"
           ],
-          "extra": {
-            "reading": "e",
-            "morphemes": [
-              {
-                "form": "에",
-                "tag": "JKB"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "e"
+          },
+          "morphemes": [
+            {
+              "form": "에",
+              "tag": "JKB"
+            }
+          ]
         },
         {
           "text": "갔습니다",
@@ -153,23 +160,24 @@
             "EP",
             "EF"
           ],
-          "extra": {
-            "reading": "gatseumnida",
-            "morphemes": [
-              {
-                "form": "가",
-                "tag": "VV"
-              },
-              {
-                "form": "었",
-                "tag": "EP"
-              },
-              {
-                "form": "습니다",
-                "tag": "EF"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "gatseumnida"
+          },
+          "morphemes": [
+            {
+              "form": "가",
+              "tag": "VV"
+            },
+            {
+              "form": "었",
+              "tag": "EP"
+            },
+            {
+              "form": "습니다",
+              "tag": "EF"
+            }
+          ]
         },
         {
           "text": ".",
@@ -180,15 +188,16 @@
           "rawPos": [
             "SF"
           ],
-          "extra": {
-            "reading": ".",
-            "morphemes": [
-              {
-                "form": ".",
-                "tag": "SF"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "."
+          },
+          "morphemes": [
+            {
+              "form": ".",
+              "tag": "SF"
+            }
+          ]
         }
       ]
     },
@@ -203,15 +212,16 @@
           "rawPos": [
             "NNG"
           ],
-          "extra": {
-            "reading": "yeonghwa",
-            "morphemes": [
-              {
-                "form": "영화",
-                "tag": "NNG"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "yeonghwa"
+          },
+          "morphemes": [
+            {
+              "form": "영화",
+              "tag": "NNG"
+            }
+          ]
         },
         {
           "text": "가",
@@ -222,15 +232,16 @@
           "rawPos": [
             "JKS"
           ],
-          "extra": {
-            "reading": "ga",
-            "morphemes": [
-              {
-                "form": "가",
-                "tag": "JKS"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "ga"
+          },
+          "morphemes": [
+            {
+              "form": "가",
+              "tag": "JKS"
+            }
+          ]
         },
         {
           "text": "정말",
@@ -241,15 +252,16 @@
           "rawPos": [
             "MAG"
           ],
-          "extra": {
-            "reading": "jeongmal",
-            "morphemes": [
-              {
-                "form": "정말",
-                "tag": "MAG"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "jeongmal"
+          },
+          "morphemes": [
+            {
+              "form": "정말",
+              "tag": "MAG"
+            }
+          ]
         },
         {
           "text": "재미있었어요",
@@ -262,23 +274,24 @@
             "EP",
             "EF"
           ],
-          "extra": {
-            "reading": "jaemiisseosseoyo",
-            "morphemes": [
-              {
-                "form": "재미있",
-                "tag": "VA"
-              },
-              {
-                "form": "었",
-                "tag": "EP"
-              },
-              {
-                "form": "어요",
-                "tag": "EF"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "jaemiisseosseoyo"
+          },
+          "morphemes": [
+            {
+              "form": "재미있",
+              "tag": "VA"
+            },
+            {
+              "form": "었",
+              "tag": "EP"
+            },
+            {
+              "form": "어요",
+              "tag": "EF"
+            }
+          ]
         },
         {
           "text": ".",
@@ -289,15 +302,16 @@
           "rawPos": [
             "SF"
           ],
-          "extra": {
-            "reading": ".",
-            "morphemes": [
-              {
-                "form": ".",
-                "tag": "SF"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "."
+          },
+          "morphemes": [
+            {
+              "form": ".",
+              "tag": "SF"
+            }
+          ]
         }
       ]
     },
@@ -312,15 +326,16 @@
           "rawPos": [
             "NNG"
           ],
-          "extra": {
-            "reading": "naeil",
-            "morphemes": [
-              {
-                "form": "내일",
-                "tag": "NNG"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "naeil"
+          },
+          "morphemes": [
+            {
+              "form": "내일",
+              "tag": "NNG"
+            }
+          ]
         },
         {
           "text": "비",
@@ -331,15 +346,16 @@
           "rawPos": [
             "NNG"
           ],
-          "extra": {
-            "reading": "bi",
-            "morphemes": [
-              {
-                "form": "비",
-                "tag": "NNG"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "bi"
+          },
+          "morphemes": [
+            {
+              "form": "비",
+              "tag": "NNG"
+            }
+          ]
         },
         {
           "text": "가",
@@ -350,15 +366,16 @@
           "rawPos": [
             "JKS"
           ],
-          "extra": {
-            "reading": "ga",
-            "morphemes": [
-              {
-                "form": "가",
-                "tag": "JKS"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "ga"
+          },
+          "morphemes": [
+            {
+              "form": "가",
+              "tag": "JKS"
+            }
+          ]
         },
         {
           "text": "오면",
@@ -370,19 +387,20 @@
             "VV",
             "EC"
           ],
-          "extra": {
-            "reading": "omyeon",
-            "morphemes": [
-              {
-                "form": "오",
-                "tag": "VV"
-              },
-              {
-                "form": "면",
-                "tag": "EC"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "omyeon"
+          },
+          "morphemes": [
+            {
+              "form": "오",
+              "tag": "VV"
+            },
+            {
+              "form": "면",
+              "tag": "EC"
+            }
+          ]
         },
         {
           "text": "집",
@@ -393,15 +411,16 @@
           "rawPos": [
             "NNG"
           ],
-          "extra": {
-            "reading": "jip",
-            "morphemes": [
-              {
-                "form": "집",
-                "tag": "NNG"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "jip"
+          },
+          "morphemes": [
+            {
+              "form": "집",
+              "tag": "NNG"
+            }
+          ]
         },
         {
           "text": "에서",
@@ -412,15 +431,16 @@
           "rawPos": [
             "JKB"
           ],
-          "extra": {
-            "reading": "eseo",
-            "morphemes": [
-              {
-                "form": "에서",
-                "tag": "JKB"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "eseo"
+          },
+          "morphemes": [
+            {
+              "form": "에서",
+              "tag": "JKB"
+            }
+          ]
         },
         {
           "text": "책",
@@ -431,15 +451,16 @@
           "rawPos": [
             "NNG"
           ],
-          "extra": {
-            "reading": "chaek",
-            "morphemes": [
-              {
-                "form": "책",
-                "tag": "NNG"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "chaek"
+          },
+          "morphemes": [
+            {
+              "form": "책",
+              "tag": "NNG"
+            }
+          ]
         },
         {
           "text": "을",
@@ -450,15 +471,16 @@
           "rawPos": [
             "JKO"
           ],
-          "extra": {
-            "reading": "eul",
-            "morphemes": [
-              {
-                "form": "을",
-                "tag": "JKO"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "eul"
+          },
+          "morphemes": [
+            {
+              "form": "을",
+              "tag": "JKO"
+            }
+          ]
         },
         {
           "text": "읽을",
@@ -470,19 +492,20 @@
             "VV",
             "ETM"
           ],
-          "extra": {
-            "reading": "ilgeul",
-            "morphemes": [
-              {
-                "form": "읽",
-                "tag": "VV"
-              },
-              {
-                "form": "을",
-                "tag": "ETM"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "ilgeul"
+          },
+          "morphemes": [
+            {
+              "form": "읽",
+              "tag": "VV"
+            },
+            {
+              "form": "을",
+              "tag": "ETM"
+            }
+          ]
         },
         {
           "text": "거",
@@ -493,15 +516,16 @@
           "rawPos": [
             "NNB"
           ],
-          "extra": {
-            "reading": "geo",
-            "morphemes": [
-              {
-                "form": "거",
-                "tag": "NNB"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "geo"
+          },
+          "morphemes": [
+            {
+              "form": "거",
+              "tag": "NNB"
+            }
+          ]
         },
         {
           "text": "예요",
@@ -513,19 +537,20 @@
             "VCP",
             "EF"
           ],
-          "extra": {
-            "reading": "yeyo",
-            "morphemes": [
-              {
-                "form": "이",
-                "tag": "VCP"
-              },
-              {
-                "form": "예요",
-                "tag": "EF"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "yeyo"
+          },
+          "morphemes": [
+            {
+              "form": "이",
+              "tag": "VCP"
+            },
+            {
+              "form": "예요",
+              "tag": "EF"
+            }
+          ]
         },
         {
           "text": ".",
@@ -536,15 +561,16 @@
           "rawPos": [
             "SF"
           ],
-          "extra": {
-            "reading": ".",
-            "morphemes": [
-              {
-                "form": ".",
-                "tag": "SF"
-              }
-            ]
-          }
+          "pronunciation": {
+            "system": "romanization",
+            "text": "."
+          },
+          "morphemes": [
+            {
+              "form": ".",
+              "tag": "SF"
+            }
+          ]
         }
       ]
     }

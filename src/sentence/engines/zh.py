@@ -11,7 +11,7 @@ import rjieba
 
 from sentence.pos import to_pos
 from sentence.pronounce import chinese_pinyin, load_pinyin
-from sentence.schemas import Token, TokenizeOptions, UPos
+from sentence.schemas import Pronunciation, Token, TokenizeOptions, UPos
 from sentence.text import utf16_offsets
 
 # jieba 词性前缀 → UD 词性，最长前缀优先。
@@ -104,10 +104,7 @@ def _tokenize_text(text: str) -> list[Token]:
         start, end = end, end + len(word)
         if word.isspace():
             continue
-        extra = None
         reading = chinese_pinyin(word, tag)
-        if reading:
-            extra = {"reading": reading}
         tokens.append(
             Token(
                 text=word,
@@ -116,7 +113,9 @@ def _tokenize_text(text: str) -> list[Token]:
                 lemma=word,  # 中文没有词形变化
                 pos=to_pos(to_upos(tag, word)),
                 raw_pos=[tag],
-                extra=extra,
+                pronunciation=(
+                    Pronunciation(system="pinyin", text=reading) if reading else None
+                ),
             )
         )
     return tokens
