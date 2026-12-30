@@ -85,6 +85,30 @@ test('汉字上方标注平假名，送假名不重复标注', () => {
   assert.ok(!html.includes('<ruby>で'))
 })
 
+test('汉语拼音、韩语发音和英语 IPA 标在词上方', () => {
+  const zh = renderFragment({
+    lang: 'zh',
+    text: '北京',
+    tokens: [token('北京', 0, 'noun', { extra: { reading: 'běi jīng' } })],
+  })
+  assert.ok(zh.includes('<ruby>北<rt>běi</rt></ruby><ruby>京<rt>jīng</rt></ruby>'))
+
+  const ko = renderFragment({
+    lang: 'ko',
+    text: '같이',
+    tokens: [token('같이', 0, 'adverb', { extra: { reading: '가치' } })],
+  })
+  assert.ok(ko.includes('<ruby>같이<rt>가치</rt></ruby>'))
+
+  const en = renderFragment({
+    lang: 'en',
+    text: 'hello',
+    tokens: [token('hello', 0, 'noun', { extra: { ipa: { us: 'həˈloʊ', gb: 'həˈləʊ', rp: 'həˈləʊ' } } })],
+  })
+  assert.ok(en.includes('<ruby>hello<rt>həˈloʊ</rt></ruby>'))
+  assert.ok(en.includes('美式: həˈloʊ · 英式: həˈləʊ · RP: həˈləʊ'))
+})
+
 test('图例只列出用到的词性', () => {
   const html = renderFragment({
     lang: 'zh',

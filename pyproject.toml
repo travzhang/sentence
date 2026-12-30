@@ -13,6 +13,8 @@ dependencies = [
     "fastapi>=0.169.1",
     "kiwipiepy==0.26.0",
     "kiwipiepy-model==0.26.0",
+    "pypinyin==0.55.0",
+    "pypinyin-dict==0.9.0",
     "rjieba==0.2.2",
     "spacy==3.8.21",
     "sudachidict-core==20261015",

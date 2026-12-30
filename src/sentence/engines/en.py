@@ -1,4 +1,8 @@
-"""英语：spaCy。"""
+"""英语：spaCy。
+
+IPA 优先查内置词典：美式用 en_US，播音腔 RP 用 en_UK。
+英式自然发音 GB 用 espeak-ng。词典没有的词也用 espeak-ng 补上。
+"""
 
 from threading import Lock
 from typing import get_args
@@ -7,6 +11,7 @@ import spacy
 from spacy.tokens import Doc
 
 from sentence.pos import to_pos
+from sentence.pronounce import english_ipa, load_ipa_dicts, require_espeak
 from sentence.schemas import Token, TokenizeOptions, UPos
 from sentence.text import utf16_offsets
 
@@ -23,6 +28,8 @@ class Engine:
     version = spacy.__version__
 
     def __init__(self) -> None:
+        require_espeak()
+        self._us, self._rp = load_ipa_dicts()
         # 接口用不到实体识别，去掉后更快。
         # parser 不能去掉：have / do 等词标成 VERB 还是 AUX 取决于句法分析的结果
         self._nlp = spacy.load("en_core_web_sm", exclude=["ner"])
@@ -33,20 +40,28 @@ class Engine:
         # memory_zone 结束时释放本次请求产生的词汇，否则常驻进程的内存会随新词不断增长。
         # Doc 离开 memory_zone 后失效，所以必须在里面转换成 Token
         with self._lock, self._nlp.memory_zone():
-            return [_to_tokens(doc) for doc in self._nlp.pipe(texts)]
+            return [_to_tokens(doc, self._us, self._rp) for doc in self._nlp.pipe(texts)]
 
 
-def _to_tokens(doc: Doc) -> list[Token]:
+def _to_tokens(doc: Doc, us_dict: dict[str, str], rp_dict: dict[str, str]) -> list[Token]:
     offsets = utf16_offsets(doc.text)
-    return [
-        Token(
-            text=token.text,
-            start=offsets[token.idx],
-            end=offsets[token.idx + len(token.text)],
-            lemma=token.lemma_,
-            pos=to_pos(to_upos(token.pos_)),
-            raw_pos=[token.tag_],
+    tokens = []
+    for token in doc:
+        if token.is_space:
+            continue
+        extra = None
+        ipa = english_ipa(token.text, token.lemma_, us_dict, rp_dict)
+        if ipa:
+            extra = {"ipa": ipa}
+        tokens.append(
+            Token(
+                text=token.text,
+                start=offsets[token.idx],
+                end=offsets[token.idx + len(token.text)],
+                lemma=token.lemma_,
+                pos=to_pos(to_upos(token.pos_)),
+                raw_pos=[token.tag_],
+                extra=extra,
+            )
         )
-        for token in doc
-        if not token.is_space
-    ]
+    return tokens

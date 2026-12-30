@@ -11,9 +11,10 @@
 
 ## 快速开始
 
-需要 [uv](https://docs.astral.sh/uv/)：
+需要 [uv](https://docs.astral.sh/uv/)。英语还需要本机已安装 `espeak-ng`：
 
 ```bash
+brew install espeak-ng
 PORT=3000 uv run sentence
 ```
 
@@ -99,22 +100,26 @@ curl http://localhost:3000/v1/tokenize \
 **英语**
 
 - 缩写和连字符词会拆开，例如 `doesn't` → `does` + `n't`。
+- `extra.ipa` 给出三种音标：`us` 美式、`gb` 英式自然发音、`rp` 英式播音腔。美式和 RP 优先查 [ipa-dict](https://github.com/open-dict-data/ipa-dict)，`gb` 以及词典没有的词用 espeak-ng。
+- 启动前必须能运行 `espeak-ng`。同形异音词目前取词典里的第一个读音。
 
 **中文**
 
 - 词性主要来自词典，不看上下文，准确度有限。
 - 成语、习用语、英文单词和部分未登录词的 `pos` 是 `other`。
 - `lemma` 与原词相同。
+- `extra.reading` 是带调拼音，按字用空格分开，例如 `北京` → `běi jīng`。多音字按词判断，例如 `银行` → `yín háng`。
 
 **韩语**
 
 - 助词单独成词，动词、形容词与词尾合并：`학교에 갑니다` → `학교` + `에` + `갑니다`。
 - `lemma` 是词典形，例如 `갑니다` → `가다`。
 - `extra.morphemes` 是合并前的语素，`rawPos` 是这些语素的标签。
+- `extra.reading` 是标准发音，例如 `같이` → `가치`，`국물` → `궁물`。
 
 ## Node.js 工具箱
 
-[`clients/node`](clients/node) 调用本服务，生成按词性高亮的 HTML。需要 Node.js >= 20.11，没有其他依赖。使用前先启动服务。日语里含汉字的词会在上方标出平假名读音。
+[`clients/node`](clients/node) 调用本服务，生成按词性高亮的 HTML。需要 Node.js >= 20.11，没有其他依赖。使用前先启动服务。日语汉字上方标平假名，汉语标拼音，韩语在写法与发音不同时标实际发音，英语标美式 IPA。
 
 批量生成：把句子写进 `clients/node/sentences/<语言>/*.txt`，然后运行下面的命令。`sentences/ja/tetsudo.txt` 会生成 `clients/node/dist/ja/tetsudo.html`。
 

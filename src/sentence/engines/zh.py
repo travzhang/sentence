@@ -1,4 +1,7 @@
-"""中文：jieba-rs（通过 rjieba 调用）。"""
+"""中文：jieba-rs（通过 rjieba 调用）。
+
+分词后按词查拼音。多音字依赖词库，例如 银行 → yín háng，行走 → xíng zǒu。
+"""
 
 from importlib.metadata import version
 from unicodedata import category
@@ -6,6 +9,7 @@ from unicodedata import category
 import rjieba
 
 from sentence.pos import to_pos
+from sentence.pronounce import chinese_pinyin, load_pinyin
 from sentence.schemas import Token, TokenizeOptions, UPos
 from sentence.text import utf16_offsets
 
@@ -75,6 +79,7 @@ class Engine:
 
     def __init__(self) -> None:
         rjieba.cut("")  # 词典在首次调用时加载，提前到启动阶段
+        load_pinyin()
 
     def tokenize(self, texts: list[str], options: TokenizeOptions) -> list[list[Token]]:
         return [_tokenize_text(text) for text in texts]
@@ -89,6 +94,10 @@ def _tokenize_text(text: str) -> list[Token]:
         start, end = end, end + len(word)
         if word.isspace():
             continue
+        extra = None
+        reading = chinese_pinyin(word)
+        if reading:
+            extra = {"reading": reading}
         tokens.append(
             Token(
                 text=word,
@@ -97,6 +106,7 @@ def _tokenize_text(text: str) -> list[Token]:
                 lemma=word,  # 中文没有词形变化
                 pos=to_pos(to_upos(tag, word)),
                 raw_pos=[tag],
+                extra=extra,
             )
         )
     return tokens

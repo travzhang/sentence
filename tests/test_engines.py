@@ -113,14 +113,13 @@ def test_ja_conjugations_are_merged(tokenize, text, expected):
 
 def test_en_token_shape(tokenize):
     [tokens] = tokenize("en", "I went to New York.")
-    assert tokens[1] == {
-        "text": "went",
-        "start": 2,
-        "end": 6,
-        "lemma": "go",
-        "pos": "verb",
-        "rawPos": ["VBD"],
-    }
+    assert tokens[1]["text"] == "went"
+    assert tokens[1]["lemma"] == "go"
+    assert tokens[1]["pos"] == "verb"
+    assert tokens[1]["rawPos"] == ["VBD"]
+    assert tokens[1]["extra"]["ipa"]["us"]
+    assert tokens[1]["extra"]["ipa"]["gb"]
+    assert tokens[1]["extra"]["ipa"]["rp"]
 
 
 def test_en_contractions_are_split(tokenize):
@@ -146,6 +145,16 @@ def test_en_unknown_pos_falls_back_to_x():
     assert en.to_upos("") == "X"
 
 
+def test_en_ipa_prefers_dictionary_and_distinguishes_accents(tokenize):
+    [tokens] = tokenize("en", "Hello water.")
+    hello = next(token for token in tokens if token["text"] == "Hello")
+    water = next(token for token in tokens if token["text"] == "water")
+    assert hello["extra"]["ipa"]["us"].startswith("hə")
+    assert "oʊ" in hello["extra"]["ipa"]["us"] or "ou" in hello["extra"]["ipa"]["us"]
+    assert hello["extra"]["ipa"]["rp"]
+    assert water["extra"]["ipa"]["gb"] != water["extra"]["ipa"]["rp"] or water["extra"]["ipa"]["us"] != water["extra"]["ipa"]["gb"]
+
+
 # 中文
 
 
@@ -159,12 +168,20 @@ def test_zh_words_and_pos(tokenize):
         ("。", "。", "other"),
     ]
     assert tokens[2]["rawPos"] == ["ns"]
+    assert tokens[2]["extra"]["reading"] == "běi jīng"
+    assert tokens[3]["extra"]["reading"] == "qīng huá dà xué"
 
 
 def test_zh_punctuation_and_symbols_are_distinguished(tokenize):
     [tokens] = tokenize("zh", "，😀+")
     assert [token["pos"] for token in tokens] == ["other", "other", "other"]
     assert [token["rawPos"] for token in tokens] == [["x"], ["x"], ["x"]]
+
+
+def test_zh_polyphones_follow_the_word(tokenize):
+    bank, walk = tokenize("zh", "银行", "行走")
+    assert bank[0]["extra"]["reading"] == "yín háng"
+    assert walk[0]["extra"]["reading"] == "xíng zǒu"
 
 
 # 韩语
@@ -210,9 +227,18 @@ def test_ko_morphemes_are_merged(tokenize, text, expected):
 def test_ko_keeps_morphemes(tokenize):
     [tokens] = tokenize("ko", "학교에 갑니다")
     assert tokens[-1]["rawPos"] == ["VV", "EF"]
-    assert tokens[-1]["extra"] == {
-        "morphemes": [{"form": "가", "tag": "VV"}, {"form": "ᆸ니다", "tag": "EF"}]
-    }
+    assert tokens[-1]["extra"]["morphemes"] == [
+        {"form": "가", "tag": "VV"},
+        {"form": "ᆸ니다", "tag": "EF"},
+    ]
+    assert tokens[-1]["extra"]["reading"]
+
+
+def test_ko_standard_pronunciation(tokenize):
+    [tokens] = tokenize("ko", "같이 국물을 먹었다.")
+    by_text = {token["text"]: token["extra"]["reading"] for token in tokens}
+    assert by_text["같이"] == "가치"
+    assert by_text["국물"] == "궁물"
 
 
 def test_ud_pos_merges_into_seven_kinds():
