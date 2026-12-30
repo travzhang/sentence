@@ -62,6 +62,11 @@ def korean_pronunciation(text: str) -> str:
     return _korean_text(text)
 
 
+def korean_romanization(text: str) -> str:
+    # 로마자 표기按标准发音，但不写出自动紧音化：학교 → hakgyo
+    return _romanize(_korean_text(text, apply_tensing=False))
+
+
 def _load_ipa(name: str) -> dict[str, str]:
     table: dict[str, str] = {}
     data = files("sentence").joinpath("data/ipa", name).read_text(encoding="utf-8")
@@ -171,13 +176,13 @@ class _Syllable:
         self.tense_next = False
 
 
-def _korean_text(text: str) -> str:
+def _korean_text(text: str, apply_tensing: bool = True) -> str:
     result: list[str] = []
     segment: list[str] = []
 
     def flush() -> None:
         if segment:
-            result.append(_korean_segment("".join(segment)))
+            result.append(_korean_segment("".join(segment), apply_tensing))
             segment.clear()
 
     for char in text:
@@ -190,15 +195,125 @@ def _korean_text(text: str) -> str:
     return "".join(result)
 
 
-def _korean_segment(segment: str) -> str:
+def _korean_segment(segment: str, apply_tensing: bool = True) -> str:
     syllables = [_decompose(char) for char in segment]
     _h_rules(syllables)
     _palatalize(syllables)
     _liaison(syllables)
     _finals(syllables)
     _assimilate(syllables)
-    _tense(syllables)
+    if apply_tensing:
+        _tense(syllables)
     return "".join(_compose(item) for item in syllables)
+
+
+_RR_INITIAL = {
+    "ㄱ": "g",
+    "ㄲ": "kk",
+    "ㄴ": "n",
+    "ㄷ": "d",
+    "ㄸ": "tt",
+    "ㄹ": "r",
+    "ㅁ": "m",
+    "ㅂ": "b",
+    "ㅃ": "pp",
+    "ㅅ": "s",
+    "ㅆ": "ss",
+    "ㅇ": "",
+    "ㅈ": "j",
+    "ㅉ": "jj",
+    "ㅊ": "ch",
+    "ㅋ": "k",
+    "ㅌ": "t",
+    "ㅍ": "p",
+    "ㅎ": "h",
+}
+_RR_VOWEL = {
+    "ㅏ": "a",
+    "ㅐ": "ae",
+    "ㅑ": "ya",
+    "ㅒ": "yae",
+    "ㅓ": "eo",
+    "ㅔ": "e",
+    "ㅕ": "yeo",
+    "ㅖ": "ye",
+    "ㅗ": "o",
+    "ㅘ": "wa",
+    "ㅙ": "wae",
+    "ㅚ": "oe",
+    "ㅛ": "yo",
+    "ㅜ": "u",
+    "ㅝ": "wo",
+    "ㅞ": "we",
+    "ㅟ": "wi",
+    "ㅠ": "yu",
+    "ㅡ": "eu",
+    "ㅢ": "ui",
+    "ㅣ": "i",
+}
+_RR_FINAL = {
+    "": "",
+    "ㄱ": "k",
+    "ㄲ": "k",
+    "ㄳ": "k",
+    "ㄴ": "n",
+    "ㄵ": "n",
+    "ㄶ": "n",
+    "ㄷ": "t",
+    "ㄹ": "l",
+    "ㄺ": "k",
+    "ㄻ": "m",
+    "ㄼ": "l",
+    "ㄽ": "l",
+    "ㄾ": "l",
+    "ㄿ": "p",
+    "ㅀ": "l",
+    "ㅁ": "m",
+    "ㅂ": "p",
+    "ㅄ": "p",
+    "ㅅ": "t",
+    "ㅆ": "t",
+    "ㅇ": "ng",
+    "ㅈ": "t",
+    "ㅊ": "t",
+    "ㅋ": "k",
+    "ㅌ": "t",
+    "ㅍ": "p",
+    "ㅎ": "t",
+}
+
+
+def _romanize(text: str) -> str:
+    syllables = [_decompose(char) if _is_hangul(char) else char for char in text]
+    parts: list[str] = []
+    for index, item in enumerate(syllables):
+        if isinstance(item, str):
+            parts.append(item)
+            continue
+        following = syllables[index + 1] if index + 1 < len(syllables) else None
+        previous = syllables[index - 1] if index else None
+        initial = _RR_INITIAL[item.cho]
+        vowel = _RR_VOWEL[item.jung]
+        final = _RR_FINAL[item.jong]
+        if item.jong == "ㄴ" and isinstance(following, _Syllable) and following.cho in {
+            "ㄱ",
+            "ㅋ",
+        }:
+            final = "ng"
+        if item.jong == "ㄹ" and isinstance(following, _Syllable) and following.cho == "ㄹ":
+            final = "l"
+        # 한국 Hanguk、친구 chingu：ㄴ 写成 ng 后，后面的ㄱ/ㅋ不再重复写出
+        if (
+            isinstance(previous, _Syllable)
+            and previous.jong == "ㄴ"
+            and item.cho in {"ㄱ", "ㅋ"}
+        ):
+            initial = ""
+        # 신라 Silla：ㄹㄹ 写成 ll
+        if isinstance(previous, _Syllable) and previous.jong == "ㄹ" and item.cho == "ㄹ":
+            initial = "l"
+        parts.append(initial + vowel + final)
+    return "".join(parts)
 
 
 def _is_hangul(char: str) -> bool:

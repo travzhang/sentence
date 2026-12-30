@@ -96,9 +96,9 @@ test('汉语拼音、韩语发音和英语 IPA 标在词上方', () => {
   const ko = renderFragment({
     lang: 'ko',
     text: '같이',
-    tokens: [token('같이', 0, 'adverb', { extra: { reading: '가치' } })],
+    tokens: [token('같이', 0, 'adverb', { extra: { reading: 'gachi' } })],
   })
-  assert.ok(ko.includes('<ruby>같이<rt>가치</rt></ruby>'))
+  assert.ok(ko.includes('<ruby>같이<rt>gachi</rt></ruby>'))
 
   const en = renderFragment({
     lang: 'en',

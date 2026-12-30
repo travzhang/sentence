@@ -126,7 +126,7 @@ function renderChinese(token) {
 
 function renderKorean(token) {
   const reading = token.extra?.reading
-  if (!reading || reading === token.text || !HANGUL.test(token.text)) {
+  if (!reading || !HANGUL.test(token.text)) {
     return escapeHtml(token.text)
   }
   return `<ruby>${escapeHtml(token.text)}<rt>${escapeHtml(reading)}</rt></ruby>`

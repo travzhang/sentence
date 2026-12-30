@@ -4,7 +4,7 @@ Kiwi 输出语素，而韩语的词干和词尾会融合在同一个字里：
 「갑니다」= 가 + ᆸ니다，两者共用「갑」，无法各自对应原文的一段。
 所以这里把语素合并成 token：助词单独成词，动词和词尾合并，
 原始语素放在 extra.morphemes。
-实际发音按标准发音法转写，放在 extra.reading。
+实际发音按标准发音法转写后再标罗马音，放在 extra.reading。
 """
 
 from collections.abc import Iterable
@@ -14,7 +14,7 @@ from kiwipiepy import Kiwi
 from kiwipiepy import Token as Morpheme
 
 from sentence.pos import to_pos
-from sentence.pronounce import korean_pronunciation
+from sentence.pronounce import korean_romanization
 from sentence.schemas import Token, TokenizeOptions, UPos
 from sentence.text import utf16_offsets
 
@@ -105,7 +105,7 @@ class Engine:
             lemma, pos = _lemma_and_upos(group)
             surface = text[start:end]
             # 按词转写，避免连音把收音移到下一个 token 后对不齐
-            reading = korean_pronunciation(surface)
+            reading = korean_romanization(surface)
             tokens.append(
                 Token(
                     text=surface,

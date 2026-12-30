@@ -237,8 +237,8 @@ def test_ko_keeps_morphemes(tokenize):
 def test_ko_standard_pronunciation(tokenize):
     [tokens] = tokenize("ko", "같이 국물을 먹었다.")
     by_text = {token["text"]: token["extra"]["reading"] for token in tokens}
-    assert by_text["같이"] == "가치"
-    assert by_text["국물"] == "궁물"
+    assert by_text["같이"] == "gachi"
+    assert by_text["국물"] == "gungmul"
 
 
 def test_ud_pos_merges_into_seven_kinds():

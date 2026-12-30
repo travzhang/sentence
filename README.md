@@ -115,11 +115,11 @@ curl http://localhost:3000/v1/tokenize \
 - 助词单独成词，动词、形容词与词尾合并：`학교에 갑니다` → `학교` + `에` + `갑니다`。
 - `lemma` 是词典形，例如 `갑니다` → `가다`。
 - `extra.morphemes` 是合并前的语素，`rawPos` 是这些语素的标签。
-- `extra.reading` 是标准发音，例如 `같이` → `가치`，`국물` → `궁물`。
+- `extra.reading` 是罗马音，按标准发音转写，例如 `같이` → `gachi`，`학교` → `hakgyo`。紧音化不写入罗马音。
 
 ## Node.js 工具箱
 
-[`clients/node`](clients/node) 调用本服务，生成按词性高亮的 HTML。需要 Node.js >= 20.11，没有其他依赖。使用前先启动服务。日语汉字上方标平假名，汉语标拼音，韩语在写法与发音不同时标实际发音，英语标美式 IPA。
+[`clients/node`](clients/node) 调用本服务，生成按词性高亮的 HTML。需要 Node.js >= 20.11，没有其他依赖。使用前先启动服务。日语汉字上方标平假名，汉语标拼音，韩语标罗马音，英语标美式 IPA。
 
 批量生成：把句子写进 `clients/node/sentences/<语言>/*.txt`，然后运行下面的命令。`sentences/ja/tetsudo.txt` 会生成 `clients/node/dist/ja/tetsudo.html`。
 
